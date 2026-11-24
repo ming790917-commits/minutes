@@ -49,6 +49,8 @@ button.x:hover{color:var(--red)}
 .pill.bad{background:#fbe6e6;color:var(--red)}
 #interim{font-size:13px;color:var(--pri);min-height:1.4em;margin-top:4px}
 .hint{font-size:12px;color:var(--muted);margin:6px 0 0}
+.recmsg{margin-top:8px;padding:8px 10px;border-radius:7px;font-size:13px;background:#fdf3e1;color:#7a5410;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.recmsg.bad{background:#fbe6e6;color:#a32626}
 .wbox{border:1px dashed #b9c4dc;background:#f8faff;border-radius:8px;padding:10px 12px;margin:8px 0 12px}
 .wtitle{font-weight:600;font-size:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 #mSummary{min-height:64px;font-size:14px}
@@ -124,7 +126,9 @@ audio{width:100%;margin-top:6px}
     <button class="sm" id="btnInstall" style="display:none">下載離線語音包（僅需一次）</button>
   </div>
   <div id="interim"></div>
+  <div id="recMsg" class="recmsg" style="display:none"></div>
   <audio id="player" controls style="display:none"></audio>
+  <div class="hint" id="segInfo"></div>
   <div class="btns" style="margin-top:4px">
     <button class="sm" id="btnDlAudio" disabled>⬇ 下載錄音檔</button>
     <button class="sm" id="btnImport">📄 匯入逐字稿（txt / srt / vtt）</button>
@@ -142,7 +146,8 @@ audio{width:100%;margin-top:6px}
         <option value="onnx-community/whisper-base" selected>標準（約 80MB）</option>
         <option value="onnx-community/whisper-small">精準（約 250MB，建議用電腦）</option>
       </select>
-      <button id="btnAudioCancel" class="sm" style="display:none">取消</button>
+      <button id="btnAudioResume" style="display:none">↻ 接續轉文字</button>
+      <button id="btnAudioCancel" class="sm" style="display:none">暫停</button>
     </div>
     <progress id="wProg" value="0" max="100" style="width:100%;display:none"></progress>
     <div class="hint" id="wStatus" style="margin:2px 0 0">第一次使用要連網下載語音模型，之後這台設備就能離線轉文字。收音不清楚的會議，建議用這個功能重新轉一次。</div>
@@ -601,40 +606,134 @@ function startSR(){
 }
 function stopSR(){wantSR=false;try{rec&&rec.stop()}catch(e){}}
 
-// ---------- 錄音 ----------
-$("btnRec").onclick=async()=>{
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){alert("此環境無法使用麥克風。\n電腦：請用 Chrome 或 Edge 直接開啟此檔案。\n手機：請用 Chrome（Android）或 Safari（iPhone）開啟。");return}
+// ---------- 錄音（含中斷保護） ----------
+// 錄音資料每秒存一份到瀏覽器資料庫（IndexedDB），頁面被系統關掉也不會遺失
+const DB=(()=>{let p=null;
+  const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open("minutes-db",1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore("chunks",{autoIncrement:true});d.createObjectStore("kv")};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+  const tx=async(st,mode,fn)=>{const d=await open();return new Promise((res,rej)=>{const t=d.transaction(st,mode);const q=fn(t.objectStore(st));t.oncomplete=()=>res(q?q.result:undefined);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})};
+  return {addChunk:(seg,blob)=>tx("chunks","readwrite",s=>s.add({seg,blob})),allChunks:()=>tx("chunks","readonly",s=>s.getAll()),clearChunks:()=>tx("chunks","readwrite",s=>s.clear()),
+    get:k=>tx("kv","readonly",s=>s.get(k)),set:(k,v)=>tx("kv","readwrite",s=>s.put(v,k)),del:k=>tx("kv","readwrite",s=>s.delete(k))};
+})();
+const tf=MeetingAnalyzer.fmt;
+let segs=[],gaps=[],segN=0,lastChunkAt=0,hiddenAt=null,recovering=false,waitingResume=false,resumable=null,persistT=0,finished=true;
+function recMsg(html,cls){const el=$("recMsg");if(!html){el.style.display="none";el.innerHTML="";return}el.className="recmsg "+(cls||"");el.innerHTML=html;el.style.display=""}
+async function openMic(){
   const far=$("chkFar").checked;
   // 會議室收音：關閉通話用的降噪與回音消除，避免把距離遠的人聲當成雜音濾掉
   const cons=far?{echoCancellation:false,noiseSuppression:false,autoGainControl:true,channelCount:1}:{echoCancellation:true,noiseSuppression:true,autoGainControl:true};
-  try{stream=await navigator.mediaDevices.getUserMedia({audio:cons})}
-  catch(e1){try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){alert("無法取得麥克風權限："+e.message);return}}
-  let mime="";
-  for(const m of ["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg"]) if(window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m)){mime=m;break}
-  audioExt=mime.includes("mp4")?"m4a":mime.includes("ogg")?"ogg":"webm";
-  try{recorder=mime?new MediaRecorder(stream,{mimeType:mime,audioBitsPerSecond:96000}):new MediaRecorder(stream)}catch(e0){try{recorder=new MediaRecorder(stream)}catch(e){alert("此瀏覽器不支援錄音");return}}
-  chunks=[];recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
-  recorder.onstop=()=>{audioBlob=new Blob(chunks,{type:recorder.mimeType||"audio/webm"});const p=$("player");p.src=URL.createObjectURL(audioBlob);p.style.display="";$("btnDlAudio").disabled=false;$("btnAudioRec").disabled=false;if($("chkAuto").checked&&srLines===0)setTimeout(()=>transcribeBlob(audioBlob,"剛剛的錄音"),300);stream.getTracks().forEach(t=>t.stop())};
-  recorder.start(1000);
-  startedAt=Date.now();pausedTotal=0;srLines=0;isRec=true;isPaused=false;srFatal=false;
-  tick=setInterval(updTimer,500);
+  try{return await navigator.mediaDevices.getUserMedia({audio:cons})}catch(e1){return await navigator.mediaDevices.getUserMedia({audio:true})}
+}
+function pickMime(){for(const m of ["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg"]) if(window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m))return m;return ""}
+function sealSeg(seg){if(!seg||!seg.chunks.length)return;seg.blob=new Blob(seg.chunks,{type:seg.mime});if(seg.end==null)seg.end=seg.lastSec!=null?seg.lastSec:seg.start}
+function persistSession(force){const now=Date.now();if(!force&&now-persistT<900)return;persistT=now;
+  DB.set("rec-session",{startedAt,pausedTotal,ext:audioExt,done:!isRec,gaps,segs:segs.map(s=>({n:s.n,start:s.start,end:s.end,lastSec:s.lastSec,mime:s.mime}))}).catch(()=>{})}
+function gapMarker(a,b){const ta=$("transcript");ta.value+=(ta.value&&!ta.value.endsWith("\n")?"\n":"")+"—— 錄音中斷 "+tf(a)+"–"+tf(b)+"，這段沒有錄到 ——\n";save()}
+async function startSegment(){
+  const st=await openMic();
+  const mime=pickMime();
+  let r;try{r=mime?new MediaRecorder(st,{mimeType:mime,audioBitsPerSecond:96000}):new MediaRecorder(st)}catch(e0){r=new MediaRecorder(st)}
+  const seg={n:segN++,start:elapsed(),end:null,lastSec:null,mime:r.mimeType||mime||"audio/webm",chunks:[],blob:null};
+  audioExt=seg.mime.includes("mp4")?"m4a":seg.mime.includes("ogg")?"ogg":"webm";
+  r.ondataavailable=e=>{if(!e.data||!e.data.size)return;seg.chunks.push(e.data);seg.lastSec=elapsed();lastChunkAt=Date.now();if(seg.blob)sealSeg(seg);DB.addChunk(seg.n,e.data).catch(()=>{});persistSession()};
+  r.onstop=()=>{sealSeg(seg);st.getTracks().forEach(t=>t.stop());if(!isRec&&seg===segs[segs.length-1])finishRecording()};
+  const tr=st.getAudioTracks()[0];
+  if(tr){tr.onended=()=>{if(isRec&&!isPaused&&stream===st)recoverRecording()};
+    tr.onmute=()=>{if(isRec&&stream===st)recMsg("⚠ 麥克風被系統暫停（例如來電或其他 App 使用麥克風），恢復後會自動接續。","warn")};
+    tr.onunmute=()=>{if(stream===st&&!waitingResume)recMsg("")}}
+  stream=st;recorder=r;segs.push(seg);lastChunkAt=Date.now();
+  r.start(1000);persistSession(true);
+  return seg;
+}
+async function startRecording(resume){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){alert("此環境無法使用麥克風。\n電腦：請用 Chrome 或 Edge 開啟。\n手機：請用 Chrome（Android）或 Safari（iPhone）開啟。");return}
+  if(!resume&&resumable&&!confirm("上次中斷的錄音還保留著。開始新的錄音會刪除它，要繼續嗎？\n（要接著錄同一場會議，請按「接續錄這場會議」）"))return;
+  if(!resume){try{await DB.clearChunks();await DB.del("rec-session")}catch(e){}
+    segs=[];gaps=[];segN=0;startedAt=Date.now();pausedTotal=0;srLines=0;
+    try{const j=JSON.parse(localStorage.getItem("wJob")||"null");if(j&&j.kind==="rec")saveJob(null)}catch(e){}}
+  else{startedAt=resume.startedAt;pausedTotal=resume.pausedTotal||0}
+  isRec=true;isPaused=false;srFatal=false;finished=false;waitingResume=false;
+  try{await startSegment()}catch(e){isRec=false;finished=true;alert("無法取得麥克風權限："+e.message);return}
+  if(resume){const to=segs[segs.length-1].start;gaps.push([resume.gapFrom,to]);gapMarker(resume.gapFrom,to);resumable=null;persistSession(true)}
+  recMsg("");refreshResumeBtn();
+  tick=setInterval(()=>{updTimer();watchdog()},500);
   $("dot").classList.add("on");$("btnRec").disabled=true;$("btnPause").disabled=false;$("btnStop").disabled=false;
   if(!$("mDate").value)$("mDate").value=nowLocal();
-  const ta=$("transcript"); if(ta.value.trim()) ta.value+=(ta.value.endsWith("\n")?"":"\n")+"—— 新錄音段落 ——\n";
+  const ta=$("transcript");if(!resume&&ta.value.trim())ta.value+=(ta.value.endsWith("\n")?"":"\n")+"—— 新錄音段落 ——\n";
   startSR();keepAwake(true);
-};
+}
+async function recoverRecording(){
+  if(recovering||!isRec||isPaused||waitingResume)return;recovering=true;
+  const cur=segs[segs.length-1];
+  const from=cur&&cur.lastSec!=null?cur.lastSec:(hiddenAt!=null?hiddenAt:elapsed());
+  try{if(recorder&&recorder.state!=="inactive")recorder.stop()}catch(e){}
+  try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}
+  if(cur){if(cur.end==null)cur.end=from;sealSeg(cur)}
+  stopSR();
+  const done=()=>{const to=segs[segs.length-1].start;gaps.push([from,to]);gapMarker(from,to);persistSession(true);
+    recMsg("⚠ 錄音在 "+tf(from)+"–"+tf(to)+" 中斷，已自動接續錄音。中斷前的錄音都有保留。","warn");startSR();keepAwake(true)};
+  try{await startSegment();done()}
+  catch(e){waitingResume=true;
+    recMsg('⚠ 錄音在 '+tf(from)+' 中斷，中斷前的錄音都有保留。iPhone 需要你按一下才能繼續錄。 <button class="sm rec" id="btnResumeRec">● 繼續錄音</button>',"bad");
+    $("btnResumeRec").onclick=async()=>{try{await startSegment();waitingResume=false;done()}catch(e2){alert("無法取得麥克風："+e2.message)}}}
+  finally{recovering=false;hiddenAt=null}
+}
+function checkRecording(){
+  if(!isRec||isPaused||waitingResume||recovering)return;
+  const t=stream&&stream.getAudioTracks()[0];
+  if(!t||t.readyState!=="live"||!recorder||recorder.state!=="recording"||Date.now()-lastChunkAt>3500)recoverRecording();
+}
+function watchdog(){if(document.visibilityState==="visible"&&isRec&&!isPaused&&!waitingResume&&!recovering&&Date.now()-lastChunkAt>4500)recoverRecording()}
+function showRecording(){
+  const ok=segs.filter(s=>s.blob);audioBlob=ok.length?ok[0].blob:null;
+  const p=$("player");
+  if(!audioBlob){p.style.display="none";$("btnDlAudio").disabled=true;$("btnAudioRec").disabled=true;$("segInfo").textContent="";return}
+  p.src=URL.createObjectURL(audioBlob);p.style.display="";$("btnDlAudio").disabled=false;$("btnAudioRec").disabled=wBusy;
+  $("segInfo").textContent=ok.length>1?"錄音因中斷分成 "+ok.length+" 段：播放器播放第 1 段，下載會得到 "+ok.length+" 個檔案，轉文字會依序處理全部。":"";
+}
+function finishRecording(){
+  if(finished)return;finished=true;
+  segs.forEach(s=>{if(!s.blob)sealSeg(s)});
+  persistSession(true);showRecording();
+  if($("chkAuto").checked&&srLines===0&&audioBlob)setTimeout(()=>runTranscribe({kind:"rec",name:"剛剛的錄音"}),300);
+}
+$("btnRec").onclick=()=>startRecording(null);
 $("btnPause").onclick=()=>{
-  if(!isRec)return;
+  if(!isRec||waitingResume)return;
   if(!isPaused){isPaused=true;pausedAt=Date.now();try{recorder.pause()}catch(e){}stopSR();$("dot").classList.remove("on");$("btnPause").textContent="▶ 繼續"}
-  else{pausedTotal+=Date.now()-pausedAt;isPaused=false;try{recorder.resume()}catch(e){}startSR();$("dot").classList.add("on");$("btnPause").textContent="❚❚ 暫停"}
+  else{pausedTotal+=Date.now()-pausedAt;isPaused=false;lastChunkAt=Date.now();try{recorder.resume()}catch(e){}startSR();$("dot").classList.add("on");$("btnPause").textContent="❚❚ 暫停";setTimeout(checkRecording,1500)}
 };
 $("btnStop").onclick=()=>{
-  if(!isRec)return; if(isPaused){pausedTotal+=Date.now()-pausedAt;isPaused=false}
-  isRec=false;stopSR();keepAwake(false);try{recorder.stop()}catch(e){}clearInterval(tick);updTimer();
+  if(!isRec)return;if(isPaused){pausedTotal+=Date.now()-pausedAt;isPaused=false}
+  isRec=false;waitingResume=false;stopSR();keepAwake(false);clearInterval(tick);updTimer();recMsg("");
+  const last=segs[segs.length-1];if(last&&last.end==null)last.end=elapsed();
+  if(recorder&&recorder.state!=="inactive"){try{recorder.stop()}catch(e){sealSeg(last);finishRecording()}}else{sealSeg(last);finishRecording()}
+  setTimeout(finishRecording,2500); // 保險：系統沒回報停止時也要收尾
   $("dot").classList.remove("on");$("btnRec").disabled=false;$("btnPause").disabled=true;$("btnPause").textContent="❚❚ 暫停";$("btnStop").disabled=true;
   $("btnRec").textContent="● 再錄一段";
 };
-$("btnDlAudio").onclick=()=>{if(audioBlob)download(audioBlob,fileBase()+"_錄音."+audioExt)};
+$("btnDlAudio").onclick=()=>{const ok=segs.filter(s=>s.blob);ok.forEach((s,i)=>setTimeout(()=>download(s.blob,fileBase()+"_錄音"+(ok.length>1?"_"+(i+1):"")+"."+audioExt),i*500))};
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="hidden"){if(isRec&&!isPaused)hiddenAt=elapsed();persistSession(true);return}
+  if(isRec&&!isPaused){keepAwake(true);setTimeout(checkRecording,1500)}
+});
+window.addEventListener("pagehide",()=>persistSession(true));
+async function restoreRecording(){
+  try{
+    const ses=await DB.get("rec-session");if(!ses||!ses.segs||!ses.segs.length)return;
+    const all=await DB.allChunks();if(!all||!all.length)return;
+    audioExt=ses.ext||audioExt;gaps=ses.gaps||[];
+    segs=ses.segs.map(m=>Object.assign({},m,{chunks:all.filter(c=>c.seg===m.n).map(c=>c.blob),blob:null})).filter(s=>s.chunks.length);
+    if(!segs.length)return;
+    segs.forEach(s=>{const est=s.start+s.chunks.length;s.end=Math.max(s.end||0,s.lastSec||0,est);sealSeg(s)}); // 每個片段約 1 秒，用片段數補算中斷時間
+    segN=Math.max(...segs.map(s=>s.n))+1;showRecording();
+    if(!ses.done){
+      const from=segs[segs.length-1].end;
+      resumable={startedAt:ses.startedAt,pausedTotal:ses.pausedTotal||0,gapFrom:from};
+      recMsg('⚠ 上次錄音在 '+tf(from)+' 中斷（頁面被系統關閉），中斷前的錄音都已復原。 <button class="sm rec" id="btnContRec">● 接續錄這場會議</button>',"warn");
+      $("btnContRec").onclick=()=>startRecording(resumable);
+    }
+  }catch(e){}
+}
 
 // ---------- 匯入錄音檔 → 本機 Whisper 轉文字 ----------
 const W_VER="3.8.1";
@@ -715,55 +814,87 @@ function quietCut(a,target,win){ // 在目標點前 3 秒內找最安靜的位�
   for(let p=Math.max(w,target-win);p<=target;p+=1600){let e=0;for(let i=p-w;i<p;i+=16)e+=a[i]*a[i];if(e<bestE){bestE=e;best=p}}
   return best;
 }
-async function transcribeBlob(blob,name){
+let wFileBlob=null;
+function loadJob(){try{return JSON.parse(localStorage.getItem("wJob")||"null")}catch(e){return null}}
+function saveJob(j){try{j?localStorage.setItem("wJob",JSON.stringify(j)):localStorage.removeItem("wJob")}catch(e){}}
+function refreshResumeBtn(){const j=loadJob(),b=$("btnAudioResume");if(!b)return;
+  if(j&&!wBusy&&!isRec){b.textContent="↻ 接續轉文字（"+(j.label||"錄音")+" 從 "+tf(j.at||0)+"）";b.style.display=""}else b.style.display="none"}
+function wSources(job){
+  if(job.kind==="rec"){const ok=segs.filter(s=>s.blob);return ok.map((s,i)=>({blob:s.blob,offset:s.start||0,label:ok.length>1?"錄音第 "+(i+1)+" 段":"剛剛的錄音"}))}
+  return wFileBlob?[{blob:wFileBlob,offset:0,label:job.name||"錄音檔"}]:[];
+}
+function newWorker(){try{wWorker&&wWorker.terminate()}catch(e){}wWorker=new Worker(URL.createObjectURL(new Blob([W_WORKER],{type:"text/javascript"})),{type:"module"})}
+async function runTranscribe(job){
   if(wBusy)return;
   if(isRec){alert("請先結束錄音");return}
-  wBusy=true;wCancel=false;$("btnAudioIn").disabled=true;$("btnAudioRec").disabled=true;$("btnAudioCancel").style.display="";
-  const model=$("wModel").value;
+  const srcs=wSources(job);
+  if(!srcs.length){wStatus("找不到要轉文字的錄音，請重新選擇錄音檔。","bad");saveJob(null);refreshResumeBtn();return}
+  job.model=job.model||$("wModel").value;job.srcIdx=job.srcIdx||0;job.pos=job.pos||0;
+  if(job.srcIdx>=srcs.length){saveJob(null);refreshResumeBtn();return}
+  saveJob(job);
+  wBusy=true;wCancel=false;$("btnAudioIn").disabled=true;$("btnAudioRec").disabled=true;$("btnAudioCancel").style.display="";refreshResumeBtn();
+  const model=job.model;
   try{
-    wStatus("讀取錄音檔…");wProg(0);
-    const audio=await decodeAudio(blob);
-    const dur=audio.length/16000;
-    if(dur<1)throw new Error("錄音檔太短或無法讀取");
-    wStatus("準備語音模型…（第一次需要連網下載）");
+    wStatus("準備語音模型…（第一次需要連網下載）");wProg(0);
     const host=await wPickHost(model);
-    if(!wWorker)wWorker=new Worker(URL.createObjectURL(new Blob([W_WORKER],{type:"text/javascript"})),{type:"module"});
-    const rd=await wCall({type:"load",model,host:host||W_HOSTS[0],libs:W_LIBS,webgpu:!!navigator.gpu&&!/iPhone|iPad|Android/i.test(navigator.userAgent)});
-    try{localStorage.setItem("wHost:"+model,host||W_HOSTS[0])}catch(e){}
+    const loadMsg={type:"load",model,host:host||W_HOSTS[0],libs:W_LIBS,webgpu:!!navigator.gpu&&!/iPhone|iPad|Android/i.test(navigator.userAgent)};
+    if(!wWorker)newWorker();
+    const rd=await wCall(loadMsg);
+    try{localStorage.setItem("wHost:"+model,loadMsg.host)}catch(e){}
     const lang=$("mLang").value==="en-US"?"english":"chinese";
-    const SEG=60*16000;let pos=0,n=0;const t0=Date.now();
-    const ta=$("transcript");
-    ta.value+=(ta.value&&!ta.value.endsWith("\n")?"\n":"")+"—— 錄音檔："+(name||"錄音")+"（"+MeetingAnalyzer.fmt(dur)+"）——\n";
-    while(pos<audio.length){
-      if(wCancel)throw new Error("CANCEL");
-      const end=quietCut(audio,Math.min(pos+SEG,audio.length),3*16000);
-      const seg=audio.slice(pos,end);
-      const el=(Date.now()-t0)/1000,done=pos/audio.length;
-      wStatus("轉文字中… "+MeetingAnalyzer.fmt(pos/16000)+" / "+MeetingAnalyzer.fmt(dur)+(done>0.03?"　預估還要 "+MeetingAnalyzer.fmt(el/done*(1-done)):""));wProg(done*100);
-      const r=await wCall({type:"run",id:n++,audio:seg,language:lang},[seg.buffer]);
-      const off=pos/16000;
-      r.chunks.forEach(c=>{const t=(c.text||"").trim();if(!t||/^[\s.。,，!?！？\-—…]*$/.test(t))return;
-        const st=off+((c.timestamp&&c.timestamp[0])||0);ta.value+="["+MeetingAnalyzer.fmt(st)+"] "+t+"\n"});
-      ta.scrollTop=ta.scrollHeight;save();
-      pos=end;
+    const SEG=60*16000;let n=0;const tAll=Date.now();const ta=$("transcript");
+    const nl=()=>ta.value&&!ta.value.endsWith("\n")?"\n":"";
+    for(let si=job.srcIdx;si<srcs.length;si++){
+      const src=srcs[si];
+      wStatus("讀取錄音…（"+src.label+"）");
+      const audio=await decodeAudio(src.blob);const dur=audio.length/16000;
+      if(dur<1)continue;
+      let pos=si===job.srcIdx?Math.min(job.pos,audio.length):0;const p0=pos,t0=Date.now();
+      ta.value+=nl()+(pos===0?"—— "+src.label+"（"+tf(dur)+"）——\n":"—— 接續轉文字："+src.label+" 從 "+tf(src.offset+pos/16000)+" ——\n");
+      while(pos<audio.length){
+        if(wCancel)throw new Error("CANCEL");
+        const end=quietCut(audio,Math.min(pos+SEG,audio.length),3*16000);
+        const el=(Date.now()-t0)/1000,done=(pos-p0)/Math.max(1,audio.length-p0);
+        wStatus("轉文字中…"+(srcs.length>1?"（第 "+(si+1)+"/"+srcs.length+" 段）":"")+" "+tf(pos/16000)+" / "+tf(dur)+(done>0.03?"　預估還要 "+tf(el/done*(1-done)):""));
+        wProg((si+pos/audio.length)/srcs.length*100);
+        let r;
+        for(let tries=0;;tries++){
+          const seg=audio.slice(pos,end);
+          try{r=await wCall({type:"run",id:n++,audio:seg,language:lang},[seg.buffer]);break}
+          catch(err){if(wCancel||tries>=1)throw err;wStatus("轉文字被中斷，重新載入語音模型後接續…");newWorker();await wCall(loadMsg)}
+        }
+        const off=src.offset+pos/16000;
+        r.chunks.forEach(c=>{const t=(c.text||"").trim();if(!t||/^[\s.。,，!?！？\-—…]*$/.test(t))return;
+          ta.value+="["+tf(off+((c.timestamp&&c.timestamp[0])||0))+"] "+t+"\n"});
+        ta.scrollTop=ta.scrollHeight;save();
+        pos=end;job.srcIdx=si;job.pos=pos;job.at=src.offset+pos/16000;job.label=src.label;saveJob(job);
+      }
+      job.srcIdx=si+1;job.pos=0;saveJob(job);
     }
-    wProg(100);wStatus("✓ 轉文字完成（"+MeetingAnalyzer.fmt(dur)+" 的錄音，花了 "+MeetingAnalyzer.fmt((Date.now()-t0)/1000)+"）。請檢查逐字稿後按「產生會議記錄」。"+(rd.cache===false?"　※ 目前是直接開檔案，模型不會保存，下次要重新下載；放在網址上使用才會保存。":""),"ok");
+    saveJob(null);if(job.kind==="file")DB.del("wFile").catch(()=>{});
+    wProg(100);wStatus("✓ 轉文字完成（花了 "+tf((Date.now()-tAll)/1000)+"）。請檢查逐字稿後按「產生會議記錄」。"+(rd.cache===false?"　※ 目前是直接開檔案，模型不會保存，下次要重新下載；放在網址上使用才會保存。":""),"ok");
   }catch(e){
     const m=String(e.message||e);
-    if(m==="CANCEL"){wStatus("已取消。已轉好的部分保留在逐字稿裡。");if(wWorker){wWorker.terminate();wWorker=null}}
-    else if(/^LIB:/.test(m)||/Failed to fetch|NetworkError|Load failed|fetch/i.test(m))wStatus("無法下載語音模型。第一次使用要連網（大陸網路可能要翻牆或換網路）；下載過一次之後就能離線使用。詳細訊息："+m,"bad");
-    else if(/decod|EncodingError|Unable to decode/i.test(m))wStatus("這個錄音檔的格式無法讀取，請改用 m4a、mp3 或 wav。","bad");
-    else if(/memory|allocation|out of/i.test(m))wStatus("記憶體不足。請改選「快速」模型，或把錄音檔拿到電腦上轉。","bad");
-    else wStatus("轉文字失敗："+m,"bad");
-    if(m!=="CANCEL"&&wWorker){wWorker.terminate();wWorker=null}
+    const tail="　已轉好的部分保留在逐字稿裡，可以按「接續轉文字」從中斷處繼續。";
+    if(m==="CANCEL"){wStatus("已暫停。"+tail.trim());try{wWorker&&wWorker.terminate()}catch(x){}wWorker=null}
+    else{
+      if(/^LIB:/.test(m)||/Failed to fetch|NetworkError|Load failed|fetch/i.test(m))wStatus("無法下載語音模型。第一次使用要連網（大陸網路可能要翻牆或換網路）；下載過一次之後就能離線使用。詳細訊息："+m,"bad");
+      else if(/decod|EncodingError|Unable to decode/i.test(m)){wStatus("這個錄音檔的格式無法讀取，請改用 m4a、mp3 或 wav。","bad");saveJob(null)}
+      else if(/memory|allocation|out of/i.test(m))wStatus("記憶體不足。請改選「快速」模型，或把錄音檔拿到電腦上轉。"+tail,"bad");
+      else wStatus("轉文字失敗："+m+tail,"bad");
+      try{wWorker&&wWorker.terminate()}catch(x){}wWorker=null;
+    }
   }finally{
-    wBusy=false;$("btnAudioIn").disabled=false;$("btnAudioRec").disabled=!audioBlob;$("btnAudioCancel").style.display="none";setTimeout(()=>wProg(null),1500);
+    wBusy=false;$("btnAudioIn").disabled=false;$("btnAudioRec").disabled=!audioBlob;$("btnAudioCancel").style.display="none";setTimeout(()=>wProg(null),1500);refreshResumeBtn();
   }
 }
 $("btnAudioIn").onclick=()=>$("audioIn").click();
-$("audioIn").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)transcribeBlob(f,f.name)};
-$("btnAudioRec").onclick=()=>{if(audioBlob)transcribeBlob(audioBlob,"剛剛的錄音")};
-$("btnAudioCancel").onclick=()=>{wCancel=true;wStatus("取消中…")};
+$("audioIn").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;wFileBlob=f;DB.set("wFile",f).catch(()=>{});runTranscribe({kind:"file",name:f.name})};
+$("btnAudioRec").onclick=()=>{if(audioBlob)runTranscribe({kind:"rec",name:"剛剛的錄音"})};
+$("btnAudioResume").onclick=async()=>{const j=loadJob();if(!j){refreshResumeBtn();return}
+  if(j.kind==="file"&&!wFileBlob){try{wFileBlob=await DB.get("wFile")}catch(e){}if(!wFileBlob){wStatus("找不到上次的錄音檔，請重新選擇錄音檔。","bad");saveJob(null);refreshResumeBtn();return}}
+  runTranscribe(j)};
+$("btnAudioCancel").onclick=()=>{wCancel=true;wStatus("暫停中…")};
 try{const m=localStorage.getItem("wModel");if(m)$("wModel").value=m;else if(/iPhone|iPad|Android/i.test(navigator.userAgent))$("wModel").value="onnx-community/whisper-base"}catch(e){}
 $("wModel").onchange=()=>{try{localStorage.setItem("wModel",$("wModel").value)}catch(e){}};
 
@@ -922,14 +1053,13 @@ $("btnPrint").onclick=()=>{if(!need())return;$("printArea").innerHTML=buildHtml(
 $("btnCopy").onclick=async()=>{if(!need())return;const t=buildMd();try{await navigator.clipboard.writeText(t);flash("已複製")}catch(e){const ta=$("mdOut");ta.focus();ta.select();try{document.execCommand("copy");flash("已複製")}catch(e2){alert("請手動選取下方文字複製")}}};
 function flash(t){const b=$("btnCopy"),o=b.textContent;b.textContent="✓ "+t;setTimeout(()=>b.textContent=o,1500)}
 $("chkAppendix").onchange=()=>{refreshMd();save()};
-$("btnReset").onclick=()=>{if(!confirm("清除會議資訊、逐字稿和會議記錄，開始新的會議？"))return;["mTitle","mAttendees","mPlace","mHost","mWriter","transcript"].forEach(i=>$(i).value="");$("mDate").value=nowLocal();state.result=null;render();save()};
+$("btnReset").onclick=()=>{if(!confirm("清除會議資訊、逐字稿和會議記錄，開始新的會議？"))return;["mTitle","mAttendees","mPlace","mHost","mWriter","transcript"].forEach(i=>$(i).value="");$("mDate").value=nowLocal();state.result=null;segs=[];gaps=[];audioBlob=null;resumable=null;wFileBlob=null;saveJob(null);DB.clearChunks().catch(()=>{});DB.del("rec-session").catch(()=>{});DB.del("wFile").catch(()=>{});showRecording();recMsg("");refreshResumeBtn();render();save()};
 ["mTitle","mDate","mAttendees","mPlace","mHost","mWriter","transcript"].forEach(i=>$(i).addEventListener("input",()=>{save();if(state.result&&i!=="transcript")refreshMd()}));
 $("mLang").onchange=()=>{save();checkSR()};
 
 // ---------- 手機：錄音時保持螢幕常亮 ----------
 let wakeLock=null;
 async function keepAwake(on){try{if(on&&"wakeLock" in navigator){wakeLock=await navigator.wakeLock.request("screen")}else if(!on&&wakeLock){await wakeLock.release();wakeLock=null}}catch(e){}}
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&isRec&&!isPaused)keepAwake(true)});
 if(/iPhone|iPad|Android/i.test(navigator.userAgent))$("mobileHint").style.display="";
 // ---------- 離線快取（放在網址上時才啟用） ----------
 if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){navigator.serviceWorker.register("sw.js").catch(()=>{})}
@@ -942,8 +1072,11 @@ window.addEventListener("online",netState);window.addEventListener("offline",net
   else if(mob){$("chkSR").checked=false;$("chkAuto").checked=true}
   const sv=()=>{try{localStorage.setItem("recOpts",JSON.stringify({sr:$("chkSR").checked,auto:$("chkAuto").checked,far:$("chkFar").checked}))}catch(e){}};
   ["chkSR","chkAuto","chkFar"].forEach(i=>$(i).addEventListener("change",sv));
-  if(mob)$("mobileHint").textContent="📱 手機建議：關閉「同步即時轉文字」，勾選「結束後自動轉文字」。錄音時請保持本畫面開著，鎖屏或切到其他 App 會中斷錄音。";
+  if(mob)$("mobileHint").textContent="📱 手機建議：關閉「同步即時轉文字」，勾選「結束後自動轉文字」。錄音時請盡量保持本畫面開著；若鎖屏或切到其他 App 造成中斷，回到本畫面會自動接續錄音，中斷前的錄音都會保留。";
 })();
+
+// ---------- 啟動：復原中斷的錄音與轉文字 ----------
+restoreRecording().then(()=>{refreshResumeBtn();const j=loadJob();if(j&&!wBusy)wStatus("上次轉文字在「"+(j.label||"錄音")+"」的 "+tf(j.at||0)+" 中斷，可以按「接續轉文字」繼續。")});
 
 // ---------- 啟動 ----------
 if(!load())$("mDate").value=nowLocal();
