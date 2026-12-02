@@ -162,6 +162,15 @@ audio{width:100%;margin-top:6px}
 <section class="card">
   <h2><span class="step">3</span>會議記錄 <button class="pri" id="btnAnalyze">✨ 產生會議記錄</button></h2>
   <p class="hint" style="margin-top:0">自動整理完可以直接修改，匯出時會套用你改過的內容。</p>
+  <div class="wbox">
+    <div class="wtitle">🤖 AI 判讀待辦事項 <span class="pill">本機運算，資料不外流</span></div>
+    <div class="btns" style="margin:6px 0">
+      <button id="btnAI" class="pri">🤖 AI 判讀待辦與待確認</button>
+      <select id="aiModel" style="width:auto"></select>
+      <button id="btnAICancel" class="sm" style="display:none">停止</button>
+    </div>
+    <div class="hint" id="aiStatus" style="margin:2px 0 0">讓 AI 讀逐字稿，重新判讀「待處理事項」和「待確認事項」（議題和摘要維持規則整理的結果）。建議用電腦；第一次使用要連網下載模型，之後可離線。</div>
+  </div>
   <div id="resultArea"><div class="empty">尚未產生。先錄音或貼上逐字稿，再按「產生會議記錄」。</div></div>
 </section>
 
@@ -1074,6 +1083,172 @@ window.addEventListener("online",netState);window.addEventListener("offline",net
   ["chkSR","chkAuto","chkFar"].forEach(i=>$(i).addEventListener("change",sv));
   if(mob)$("mobileHint").textContent="📱 手機建議：關閉「同步即時轉文字」，勾選「結束後自動轉文字」。錄音時請盡量保持本畫面開著；若鎖屏或切到其他 App 造成中斷，回到本畫面會自動接續錄音，中斷前的錄音都會保留。";
 })();
+
+// ---------- AI 判讀待辦事項（本機小型語言模型，資料不外流） ----------
+const AI_MODELS={
+  "onnx-community/Qwen2.5-1.5B-Instruct":{label:"標準（約 1.2GB，需電腦）",gpu:true},
+  "onnx-community/Qwen2.5-0.5B-Instruct":{label:"輕量（約 0.5GB）",gpu:false}
+};
+const L_WORKER=`
+let T=null,gen=null,key="";
+self.onmessage=async e=>{const d=e.data;
+ try{
+  if(d.type==="load"){
+   if(!T){let err;for(const b of d.libs){try{T=await import(b+"transformers.min.js");try{T.env.backends.onnx.wasm.wasmPaths=b}catch(_){}break}catch(x){err=x}}if(!T)throw new Error("LIB:"+(err&&err.message||err))}
+   const k=d.model+d.host+d.device;
+   if(key!==k){
+    T.env.allowLocalModels=false;T.env.remoteHost=d.host;
+    let ok=false;try{ok=typeof caches!=="undefined"&&!!(await caches.open("transformers-cache"))}catch(_){}
+    T.env.useBrowserCache=ok;
+    gen=await T.pipeline("text-generation",d.model,{device:d.device,dtype:d.dtype,progress_callback:p=>self.postMessage({type:"progress",p})});
+    key=k;
+   }
+   self.postMessage({type:"ready"});
+  }
+  if(d.type==="run"){
+   const out=await gen(d.messages,{max_new_tokens:d.max||400,do_sample:false,repetition_penalty:1.05});
+   const g=out[0].generated_text;
+   self.postMessage({type:"result",text:Array.isArray(g)?String((g[g.length-1]||{}).content||""):String(g)});
+  }
+ }catch(x){self.postMessage({type:"error",message:String(x&&x.message||x)})}
+};`;
+let lWorker=null,aiBusy=false,aiCancel=false;
+function aiStatus(t,cls){const el=$("aiStatus");el.textContent=t;el.style.color=cls==="bad"?"var(--red)":cls==="ok"?"var(--green)":""}
+function lCall(msg){return new Promise((res,rej)=>{
+  lWorker.onmessage=e=>{const d=e.data;
+    if(d.type==="progress"){const p=d.p||{};if(p.status==="progress"&&p.total)aiStatus("下載 AI 模型中…（只需一次）"+Math.round(p.loaded/1048576)+" / "+Math.round(p.total/1048576)+" MB");return}
+    if(d.type==="error")rej(new Error(d.message));else res(d)};
+  lWorker.onerror=e=>rej(new Error(e.message||"worker error"));
+  lWorker.postMessage(msg);
+})}
+const AI_SYS=`你是會議記錄助理。請從會議逐字稿找出「待辦」和「待確認」事項。
+- 待辦：會後有人要去做的事，例如準備、提供、追蹤、修改、回報、安排。
+- 待確認：還沒有答案、要再問別人或之後再決定的問題。
+規則：
+1. 只列逐字稿裡真的有提到的事，不可以自己編。
+2. 事項寫成簡短的動作或問題，不要照抄整句。中文一律用繁體中文，英文內容可以保留英文。
+3. 負責人：逐字稿有說是誰才填；說「我會…」的填「發言者」；沒說就留空。
+4. 期限：有說才填，照原話寫，例如「週三前」「by Friday」。
+5. 已經決定的事、已完成的事、只是報告現況的內容，都不要列。
+6. 每項一行，格式固定：
+待辦｜事項｜負責人｜期限
+待確認｜事項｜負責人｜期限
+7. 完全沒有事項時只輸出：無`;
+const AI_EX_IN=`逐字稿：
+小王負責追蹤治具交期，週三前回報。
+上週良率是 96.5%，主要不良是螺絲漏打。
+SOP 要不要只用英文，要再問客戶。
+大家同意先用中英雙語版本。
+Kevin will prepare the training materials by Friday.
+我會寫一份異常報告，明天寄出。`;
+const AI_EX_OUT=`待辦｜追蹤治具交期並回報｜小王｜週三前
+待確認｜SOP 是否只用英文（向客戶確認）｜｜
+待辦｜Prepare the training materials｜Kevin｜by Friday
+待辦｜撰寫異常報告並寄出｜發言者｜明天`;
+// 逐字稿切成小段給模型讀，保留每行的時間
+function aiChunks(text,size){
+  const lines=[];
+  text.split(/\r?\n/).forEach(l=>{let t=l.trim();if(!t||/^[—\-]{2}/.test(t))return;let time="";const m=t.match(/^\[?(\d{1,2}:\d{2}(?::\d{2})?)\]?\s*/);if(m){time=m[1];t=t.slice(m[0].length)}if(t)lines.push({time,t})});
+  const out=[];let cur=[],len=0;
+  lines.forEach(x=>{if(len+x.t.length>size&&cur.length){out.push(cur);cur=[];len=0}cur.push(x);len+=x.t.length+1});
+  if(cur.length)out.push(cur);
+  return out;
+}
+const aiNorm=s=>String(s||"").replace(/[\s，,。.、:：;；!！?？()（）「」"'`*\-]/g,"").toLowerCase();
+function aiBigrams(s){s=aiNorm(s);const b=new Set();for(let i=0;i<s.length-1;i++)b.add(s.substr(i,2));return b}
+function aiSim(a,b){const A=aiBigrams(a),B=aiBigrams(b);if(!A.size||!B.size)return 0;let n=0;A.forEach(x=>{if(B.has(x))n++});return n/Math.min(A.size,B.size)}
+const AI_EMPTY=/^(無|无|none|n\/?a|null|未提及|未說明|不明|沒有|没有|－|-|—|\/)?$/i;
+function aiParse(raw,names){
+  const items=[];
+  String(raw||"").replace(/\|/g,"｜").split(/\r?\n/).forEach(l=>{
+    l=l.trim().replace(/^[\-*•\d.、\s]+/,"");if(!l||!l.includes("｜"))return;
+    const p=l.split("｜").map(x=>x.trim());
+    const k=p[0];let kind=null;
+    if(/待確認|待确认|確認|确认|confirm/i.test(k))kind="confirm";else if(/待辦|待办|待處理|待处理|action|todo/i.test(k))kind="action";
+    if(!kind)return;
+    let text=(p[1]||"").replace(/^["「]|["」]$/g,"");if(aiNorm(text).length<2||AI_EMPTY.test(text))return;
+    let owner=p[2]||"";if(AI_EMPTY.test(owner))owner="";if(/^(發言者|发言者|speaker|我)$/i.test(owner))owner="（發言者）";
+    for(const n of names){if(owner&&owner!==n&&owner.toLowerCase().includes(n.toLowerCase())){owner=n;break}}
+    let due=p[3]||"";if(AI_EMPTY.test(due))due="";
+    items.push({kind,text,owner,due});
+  });
+  return items;
+}
+function aiMerge(list,it){
+  for(const x of list){if(x.kind!==it.kind)continue;
+    const a=aiNorm(x.text),b=aiNorm(it.text);
+    if(a.includes(b)||b.includes(a)||aiSim(x.text,it.text)>=0.7){if(it.text.length>x.text.length)x.text=it.text;x.owner=x.owner||it.owner;x.due=x.due||it.due;return}}
+  list.push(it);
+}
+const aiSec=t=>{if(!t)return -1;const p=t.split(":").map(Number);return p.length===3?p[0]*3600+p[1]*60+p[2]:p[0]*60+p[1]};
+function aiTopicOf(item,chunk,r){
+  // 找出逐字稿裡最像這個事項的那一行，用它的時間對到議題
+  let best=null,bs=-1;chunk.forEach(x=>{const s=aiSim(item.text,x.t);if(s>bs){bs=s;best=x}});
+  const sec=aiSec(best&&best.time);
+  if(sec>=0&&r.topics.some(t=>t.time)){let tid=r.topics[0].id;r.topics.forEach(t=>{const ts=aiSec(t.time);if(ts>=0&&ts<=sec)tid=t.id});return {tid,time:best.time}}
+  let tid=r.topics.length?r.topics[0].id:null,ms=-1;r.topics.forEach(t=>{const s=aiSim(item.text,t.title+" "+(t.points||[]).join(" "));if(s>ms){ms=s;tid=t.id}});
+  return {tid,time:best?best.time:""};
+}
+function aiFillModels(){
+  const sel=$("aiModel"),gpu=!!navigator.gpu;
+  sel.innerHTML=Object.entries(AI_MODELS).map(([k,v])=>`<option value="${k}"${v.gpu&&!gpu?" disabled":""}>${v.label}${v.gpu&&!gpu?"（此瀏覽器不支援）":""}</option>`).join("");
+  let saved="";try{saved=localStorage.getItem("aiModel")||""}catch(e){}
+  sel.value=saved&&AI_MODELS[saved]&&(gpu||!AI_MODELS[saved].gpu)?saved:(gpu&&!/iPhone|iPad|Android/i.test(navigator.userAgent)?"onnx-community/Qwen2.5-1.5B-Instruct":"onnx-community/Qwen2.5-0.5B-Instruct");
+  sel.onchange=()=>{try{localStorage.setItem("aiModel",sel.value)}catch(e){}};
+}
+async function runAI(){
+  if(aiBusy)return;
+  const text=$("transcript").value.trim();
+  if(!text){alert("逐字稿是空的。請先錄音、匯入，或貼上逐字稿。");return}
+  if(/iPhone|iPad|Android/i.test(navigator.userAgent)&&!confirm("AI 判讀在手機上會很慢，也可能因記憶體不足而失敗，建議用電腦。\n第一次使用還要下載約 0.5GB 的模型。要繼續嗎？"))return;
+  const model=$("aiModel").value,gpu=!!navigator.gpu;
+  const device=gpu?"webgpu":"wasm",dtype=gpu?"q4f16":"q8";
+  if(AI_MODELS[model].gpu&&!gpu){aiStatus("「標準」模型需要支援 WebGPU 的瀏覽器（新版 Chrome 或 Edge），請改選「輕量」。","bad");return}
+  const names=attendees();
+  // 先用規則整理出議題與摘要，AI 只負責判讀待辦與待確認
+  if(!state.result)state.result=MeetingAnalyzer.analyze(text,names);
+  const r=state.result;
+  aiBusy=true;aiCancel=false;$("btnAI").disabled=true;$("btnAnalyze").disabled=true;$("btnAICancel").style.display="";
+  const t0=Date.now();
+  try{
+    aiStatus("準備 AI 模型…（第一次需要連網下載）");
+    const host=await wPickHost(model);
+    if(!lWorker)lWorker=new Worker(URL.createObjectURL(new Blob([L_WORKER],{type:"text/javascript"})),{type:"module"});
+    await lCall({type:"load",model,host:host||W_HOSTS[0],libs:W_LIBS,device,dtype});
+    try{localStorage.setItem("wHost:"+model,host||W_HOSTS[0])}catch(e){}
+    const chunks=aiChunks(text,gpu?1200:700);
+    const sys=AI_SYS+(names.length?"\n與會者："+names.join("、"):"");
+    const found=[];
+    for(let i=0;i<chunks.length;i++){
+      if(aiCancel)throw new Error("CANCEL");
+      const el=(Date.now()-t0)/1000;
+      aiStatus("AI 判讀中… 第 "+(i+1)+" / "+chunks.length+" 段"+(i>0?"　預估還要 "+tf(el/i*(chunks.length-i)):""));
+      const messages=[{role:"system",content:sys},{role:"user",content:AI_EX_IN},{role:"assistant",content:AI_EX_OUT},{role:"user",content:"逐字稿：\n"+chunks[i].map(x=>x.t).join("\n")}];
+      const out=await lCall({type:"run",messages,max:400});
+      aiParse(out.text,names).forEach(it=>{const m=aiTopicOf(it,chunks[i],r);it.tid=m.tid;it.time=m.time;aiMerge(found,it)});
+    }
+    const acts=found.filter(x=>x.kind==="action").map(x=>({text:x.text,owner:x.owner,due:x.due,tid:x.tid,time:x.time}));
+    const cons=found.filter(x=>x.kind==="confirm").map(x=>({text:x.text,owner:x.owner,due:x.due,with:"",tid:x.tid,time:x.time}));
+    if(!acts.length&&!cons.length){aiStatus("AI 沒有找到待辦或待確認事項，保留原本規則整理的結果。","bad");return}
+    r.actions=acts;r.confirms=cons;r.ai=model;
+    if(r.summary)r.summary=r.summary.replace(/待處理 \d+ 項、待確認 \d+ 項/,"待處理 "+acts.length+" 項、待確認 "+cons.length+" 項");
+    render();save();
+    aiStatus("✓ AI 判讀完成：待處理 "+acts.length+" 項、待確認 "+cons.length+" 項（花了 "+tf((Date.now()-t0)/1000)+"）。AI 也可能判讀錯誤，匯出前請看一遍。","ok");
+    $("resultArea").scrollIntoView({behavior:"smooth",block:"start"});
+  }catch(e){
+    const m=String(e.message||e);
+    if(m==="CANCEL")aiStatus("已停止 AI 判讀，會議記錄維持原樣。");
+    else if(/^LIB:/.test(m)||/Failed to fetch|NetworkError|Load failed|fetch/i.test(m))aiStatus("無法下載 AI 模型。第一次使用要連網（大陸網路可能要翻牆或換網路），下載一次之後就能離線使用。詳細訊息："+m,"bad");
+    else if(/memory|allocation|out of|device.*lost|GPUBuffer/i.test(m))aiStatus("記憶體不足。請改選「輕量」模型，或改用效能較好的電腦。","bad");
+    else aiStatus("AI 判讀失敗："+m,"bad");
+    try{lWorker&&lWorker.terminate()}catch(x){}lWorker=null;
+  }finally{
+    aiBusy=false;$("btnAI").disabled=false;$("btnAnalyze").disabled=false;$("btnAICancel").style.display="none";
+  }
+}
+$("btnAI").onclick=runAI;
+$("btnAICancel").onclick=()=>{aiCancel=true;try{lWorker&&lWorker.terminate()}catch(e){}lWorker=null;aiStatus("已停止 AI 判讀，會議記錄維持原樣。")};
+aiFillModels();
 
 // ---------- 啟動：復原中斷的錄音與轉文字 ----------
 restoreRecording().then(()=>{refreshResumeBtn();const j=loadJob();if(j&&!wBusy)wStatus("上次轉文字在「"+(j.label||"錄音")+"」的 "+tf(j.at||0)+" 中斷，可以按「接續轉文字」繼續。")});
