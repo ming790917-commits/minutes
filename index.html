@@ -153,7 +153,7 @@ audio{width:100%;margin-top:6px}
     <div class="hint" id="wStatus" style="margin:2px 0 0">第一次使用要連網下載語音模型，之後這台設備就能離線轉文字。收音不清楚的會議，建議用這個功能重新轉一次。</div>
     <input type="file" id="audioIn" accept="audio/*,video/mp4,.m4a,.mp3,.wav,.webm,.ogg,.aac,.flac" style="display:none">
   </div>
-  <label>逐字稿（可直接編輯、貼上，或手打筆記；一行一句最準。可用「議題：」「待辦：」「待確認：」「決議：」開頭標示）</label>
+  <label>逐字稿（可直接編輯、貼上，或手打筆記；一行一句最準。可用「議題：」「待辦：」「待確認：」「決議：」開頭標示，「@人名」直接指派）</label>
   <textarea id="transcript" placeholder="[00:05] 第一個議題是……&#10;[00:20] Kevin will prepare the training materials by Friday.&#10;[00:35] 這個要再跟客戶確認一下。"></textarea>
   <p class="hint" id="srHint"></p>
   <p class="hint" id="mobileHint" style="display:none">📱 手機錄音時請保持本畫面開著：鎖屏或切到其他 App，錄音會中斷。錄音期間會自動保持螢幕不關閉。</p>
@@ -191,6 +191,14 @@ audio{width:100%;margin-top:6px}
 <div id="printArea"></div>
 
 <!-- ===================== 分析引擎（純本機規則，無需網路） ===================== -->
+<!-- ===================== 簡體轉繁體（台灣用字，資料來自 OpenCC） ===================== -->
+<script id="s2t">
+const S2T=(()=>{const A="万与丑专业丛东丝丢两严丧个丰临为丽举么义乌乐乔习乡书买乱争于亏云亘亚产亩亲亵亸亿仅仆从仑仓仪们价众优伙会伛伞伟传伡伣伤伥伦伧伪伫体余佣佥侠侣侥侦侧侨侩侪侬侭俣俦俨俩俪俫俭债倾偬偻偾偿傤傥傧储傩儿兑兖党兰关兴兹养兽冁内冈册写军农冯冲决况冻净凄准凉减凑凛几凤凫凭凯凶击凿刍划刘则刚创删别刬刭刹刽刾刿剀剂剐剑剥剧劝办务劢动励劲劳势勋勚匀匦匮区医华协单卖占卢卤卧卫却卺厂厅历厉压厌厍厐厕厘厢厣厦厨厩厮县叁参叆叇双发变叙叠叶号叹叽吁后吓吕吗吨听启吴呐呒呓呕呖呗员呙呛呜咏咙咛咝咤咨咸响哑哒哓哔哕哗哙哜哝哟唛唝唠唡唢唤啧啬啭啮啯啰啴啸喷喽喾嗫嗳嘘嘤嘱噜嚣团园囱围囵国图圆圣圹场坏块坚坛坜坝坞坟坠垄垅垆垒垦垩垫垭垯垱垲垴埘埙埚堑堕塆墙壮声壳壶壸处备复够头夸夹夺奁奂奋奖奥妆妇妈妩妪妫姗姹娄娅娆娇娈娱娲娴婳婴婵婶媪媭嫒嫔嫱嬷孙学孪宁宝实宠审宪宫宽宾寝对寻导寿将尔尘尝尧尴尸尽层屃屉届属屡屦屿岁岂岖岗岘岚岛岩岭岳岽岿峃峄峡峣峤峥峦崂崃崄崭嵘嵚嵝巅巩巯币帅师帏帐帘帜带帧帮帱帻帼幂并广庄庆庐庑库应庙庞废庼廪开异弃弑张弥弪弯弹强归当录彟彦彨彻征径徕忆忏忧忾怀态怂怃怄怅怆怜总怼怿恋恒恳恶恸恹恺恻恼恽悦悫悬悭悮悯惊惧惨惩惫惬惭惮惯愠愤愦愿慑慭懑懒懔戆戋戏戗战戬戯户扑执扩扪扫扬扰抚抛抟抠抡抢护报担拟拢拣拥拦拧拨择挂挚挛挜挝挞挟挠挡挢挣挤挥挦捝捞损捡换捣据掳掴掷掸掺掼揽揾揿搀搁搂搄搅携摄摅摆摇摈摊撄撑撵撷撸撺擜擞攒敌敚敛敩数斋斓斩断无旧时旷旸昙昵昼昽显晋晒晓晔晕晖暂暧术朴机杀杂权杠条来杨杩杰极构枞枢枣枥枧枨枪枫枭柜柠柽栀栅标栈栉栊栋栌栎栏树栖样栾桠桡桢档桤桥桦桧桨桩桪梦梼梾梿检棁棂棱椁椝椟椠椢椤椫椭椮楼榄榅榇榈榉榝槚槛槟槠横樯樱橥橱橹橼檩欢欤欧歼殁殇残殒殓殚殡殴毁毂毕毙毡毵氇气氢氩氲汇汉汤汹沄沟没沣沤沥沦沧沨沩沪泞泪泶泷泸泺泻泼泽泾洁洒洼浃浅浆浇浈浉浊测浍济浏浐浑浒浓浔浕涂涌涚涛涝涞涟涠涡涢涣涤润涧涨涩淀渊渌渍渎渐渑渔渖渗温游湾湿溁溃溅溆溇滗滚滞滟滠满滢滤滥滦滨滩滪潆潇潋潍潜潴澛澜濑濒灏灭灯灵灾灿炀炉炖炜炝点炼炽烁烂烃烛烟烦烧烨烩烫烬热焕焖焘煴熏爱爷牍牦牵牺犊状犷犸犹狈狝狞独狭狮狯狰狱狲猃猎猕猡猪猫猬献獭玑玙玚玛玮环现玱玺珐珑珰珲琎琏琐琼瑶瑷瑸璎瓒瓮瓯电画畅畴疖疗疟疠疡疬疭疮疯疱疴痈痉痒痖痨痪痫瘅瘆瘗瘘瘪瘫瘾瘿癞癣癫皑皱皲盏盐监盖盗盘眍眦眬睁睐睑瞆瞒瞩矫矶矾矿砀码砖砗砚砜砺砻砾础硁硕硖硗硙硚确硵碍碛碜碱礼祃祎祢祯祷祸禀禄禅离秃秆种秘积称秽秾稆税稣稳穑穞穷窃窍窎窑窜窝窥窦窭竖竞笃笋笔笕笺笼笾筑筚筛筜筝筹筼签筿简箓箦箧箨箩箪箫篑篓篮篯篱簖籁籴类籼粜粝粤粪粮糁糇糍紧絷緼縆纟纠纡红纣纤纥约级纨纩纪纫纬纭纮纯纰纱纲纳纴纵纶纷纸纹纺纻纼纽纾线绀绁绂练组绅细织终绉绊绋绌绍绎经绐绑绒结绔绕绖绗绘给绚绛络绝绞统绠绡绢绣绤绥绦继绨绩绪绫绬续绮绯绰绱绲绳维绵绶绷绸绹绺绻综绽绾绿缀缁缂缃缄缅缆缇缈缉缊缋缌缍缎缏缐缑缒缓缔缕编缗缘缙缚缛缜缝缞缟缠缡缢缣缤缥缦缧缨缩缪缫缬缭缮缯缰缱缲缳缴缵罂网罗罚罢罴羁羟羡翘翙翚耢耧耸耻聂聋职聍联聩聪肃肠肤肮肴肾肿胀胁胆胜胧胨胪胫胶脉脍脏脐脑脓脔脚脱脶脸腊腌腘腭腻腼腽腾膑膻臜舆舣舰舱舻艰艳艺节芈芗芜芦苁苇苈苋苌苍苎苏苧苹范茎茏茑茔茕茧荆荐荙荚荛荜荝荞荟荠荡荣荤荥荦荧荨荩荪荫荬荭荮药莅莱莲莳莴莶获莸莹莺莼萚萝萤营萦萧萨葱蒀蒇蒉蒋蒌蒏蓝蓟蓠蓣蓥蓦蔂蔷蔹蔺蔼蕰蕲蕴薮藓藴蘖虏虑虚虫虬虮虱虽虾虿蚀蚁蚂蚃蚕蚝蚬蛊蛎蛏蛮蛰蛱蛲蛳蛴蜕蜗蜡蝇蝈蝉蝎蝼蝾螀螨蟏衅衔补衬衮袄袅袆袜袭袯装裆裈裢裣裤裥褛褴襕见观觃规觅视觇览觉觊觋觌觍觎觏觐觑觞触觯訚詟誉誊讠计订讣认讥讦讧讨让讪讫讬训议讯记讱讲讳讴讵讶讷许讹论讻讼讽设访诀证诂诃评诅识诇诈诉诊诋诌词诎诏诐译诒诓诔试诖诗诘诙诚诛诜话诞诟诠诡询诣诤该详诧诨诩诪诫诬语诮误诰诱诲诳说诵诶请诸诹诺读诼诽课诿谀谁谂调谄谅谆谇谈谉谊谋谌谍谎谏谐谑谒谓谔谕谖谗谘谙谚谛谜谝谞谟谠谡谢谣谤谥谦谧谨谩谪谫谬谭谮谯谰谱谲谳谴谵谶豮贝贞负贠贡财责贤败账货质贩贪贫贬购贮贯贰贱贲贳贴贵贶贷贸费贺贻贼贽贾贿赀赁赂赃资赅赆赇赈赉赊赋赌赍赎赏赐赑赒赓赔赕赖赗赘赙赚赛赜赝赞赟赠赡赢赣赪赵赶趋趱趸跃跄跖跞践跶跷跸跹跻踌踪踬踯蹑蹒蹰蹿躏躜躯輼车轧轨轩轪轫转轭轮软轰轱轲轳轴轵轶轷轸轹轺轻轼载轾轿辀辁辂较辄辅辆辇辈辉辊辋辌辍辎辏辐辑辒输辔辕辖辗辘辙辚辞辟辩辫边辽达迁过迈运还这进远违连迟迩迳迹适选逊递逦逻遗遥邓邝邬邮邹邺邻郁郏郐郑郓郦郧郸酂酝酦酱酽酾酿醖采释里鉴銮錾钅钆钇针钉钊钋钌钍钎钏钐钑钒钓钔钕钖钗钘钙钚钛钜钝钞钟钠钡钢钣钤钥钦钧钨钩钪钫钬钭钮钯钰钱钲钳钴钵钶钷钸钹钺钻钼钽钾钿铀铁铂铃铄铅铆铇铈铉铊铋铌铍铎铏铐铑铒铓铔铕铖铗铘铙铚铛铜铝铞铟铠铡铢铣铤铥铦铧铨铩铪铫铬铭铮铯铰铱铲铳铴铵银铷铸铹铺铻铼铽链铿销锁锂锃锄锅锆锇锈锉锊锋锌锍锎锏锐锑锒锓锔锕锖锗锘错锚锛锜锝锞锟锠锡锢锣锤锥锦锧锨锩锪锫锬锭键锯锰锱锲锳锴锵锶锷锸锹锺锻锼锽锾锿镀镁镂镃镄镅镆镇镈镉镊镋镌镍镎镏镐镑镒镓镔镕镖镗镘镙镚镛镜镝镞镟镠镡镢镣镤镥镦镧镨镩镪镫镬镭镮镯镰镱镲镳镴镵镶长门闩闪闫闬闭问闯闰闱闲闳间闵闶闷闸闹闺闻闼闽闾闿阀阁阂阃阄阅阆阇阈阉阊阋阌阍阎阏阐阑阒阓阔阕阖阗阘阙阚阛队阳阴阵阶际陆陇陈陉陕陦陧陨险随隐隶隽难雇雏雠雳雾霁霉霡霭靓靔静靥鞑鞒鞯鞲韦韧韨韩韪韫韬韵页顶顷顸项顺须顼顽顾顿颀颁颂颃预颅领颇颈颉颊颋颌颍颎颏颐频颒颓颔颕颖颗题颙颚颛颜额颞颟颠颡颢颣颤颥颦颧风飏飐飑飒飓飔飕飖飗飘飙飚飞飨餍饣饤饥饦饧饨饩饪饫饬饭饮饯饰饱饲饳饴饵饶饷饸饹饺饻饼饽饾饿馀馁馂馃馄馅馆馇馈馉馊馋馌馍馎馏馐馑馒馓馔馕马驭驮驯驰驱驲驳驴驵驶驷驸驹驺驻驼驽驾驿骀骁骂骃骄骅骆骇骈骉骊骋验骍骎骏骐骑骒骓骔骕骖骗骘骙骚骛骜骝骞骟骠骡骢骣骤骥骦骧髅髋髌鬓鬶魇魉鱼鱽鱾鱿鲀鲁鲂鲃鲄鲅鲆鲇鲈鲉鲊鲋鲌鲍鲎鲏鲐鲑鲒鲓鲔鲕鲖鲗鲘鲙鲚鲛鲜鲝鲞鲟鲠鲡鲢鲣鲤鲥鲦鲧鲨鲩鲪鲫鲬鲭鲮鲯鲰鲱鲲鲳鲴鲵鲶鲷鲸鲹鲺鲻鲼鲽鲾鲿鳀鳁鳂鳃鳄鳅鳆鳇鳈鳉鳊鳋鳌鳍鳎鳏鳐鳑鳒鳓鳔鳕鳖鳗鳘鳙鳚鳛鳜鳝鳞鳟鳠鳡鳢鳣鳤鸟鸠鸡鸢鸣鸤鸥鸦鸧鸨鸩鸪鸫鸬鸭鸮鸯鸰鸱鸲鸳鸴鸵鸶鸷鸸鸹鸺鸻鸼鸽鸾鸿鹀鹁鹂鹃鹄鹅鹆鹇鹈鹉鹊鹋鹌鹍鹎鹏鹐鹑鹒鹓鹔鹕鹖鹗鹘鹙鹚鹛鹜鹝鹞鹟鹠鹡鹢鹣鹤鹥鹦鹧鹨鹩鹪鹫鹬鹭鹮鹯鹰鹱鹲鹳鹴鹾麦麸麹麺麽黄黉黡黩黪黾鼋鼌鼍鼹齐齑齿龀龁龂龃龄龅龆龇龈龉龊龋龌龙龚龛龟鿎鿏鿒鿔僞啓喫嫺嬀峯幺樑檐污泄潙潨爲牀痹癡皁着睾竈糉繮纔羣脣蔘蔿衆裏覈踊鉢鍼鮎麪齶",B="萬與醜專業叢東絲丟兩嚴喪個豐臨為麗舉麼義烏樂喬習鄉書買亂爭於虧雲亙亞產畝親褻嚲億僅僕從侖倉儀們價眾優夥會傴傘偉傳俥俔傷倀倫傖偽佇體餘傭僉俠侶僥偵側僑儈儕儂儘俁儔儼倆儷倈儉債傾傯僂僨償儎儻儐儲儺兒兌兗黨蘭關興茲養獸囅內岡冊寫軍農馮衝決況凍淨悽準涼減湊凜幾鳳鳧憑凱兇擊鑿芻劃劉則剛創刪別剗剄剎劊㓨劌剴劑剮劍剝劇勸辦務勱動勵勁勞勢勳勩勻匭匱區醫華協單賣佔盧滷臥衛卻巹廠廳歷厲壓厭厙龎廁釐廂厴廈廚廄廝縣叄參靉靆雙發變敘疊葉號嘆嘰籲後嚇呂嗎噸聽啟吳吶嘸囈嘔嚦唄員咼嗆嗚詠嚨嚀噝吒諮鹹響啞噠嘵嗶噦譁噲嚌噥喲嘜嗊嘮啢嗩喚嘖嗇囀齧嘓囉嘽嘯噴嘍嚳囁噯噓嚶囑嚕囂團園囪圍圇國圖圓聖壙場壞塊堅壇壢壩塢墳墜壟壠壚壘墾堊墊埡墶壋塏堖塒壎堝塹墮壪牆壯聲殼壺壼處備復夠頭誇夾奪奩奐奮獎奧妝婦媽嫵嫗媯姍奼婁婭嬈嬌孌娛媧嫻嫿嬰嬋嬸媼嬃嬡嬪嬙嬤孫學孿寧寶實寵審憲宮寬賓寢對尋導壽將爾塵嘗堯尷屍盡層屓屜屆屬屢屨嶼歲豈嶇崗峴嵐島巖嶺嶽崬巋嶨嶧峽嶢嶠崢巒嶗崍嶮嶄嶸嶔嶁巔鞏巰幣帥師幃帳簾幟帶幀幫幬幘幗冪並廣莊慶廬廡庫應廟龐廢廎廩開異棄弒張彌弳彎彈強歸當錄彠彥彲徹徵徑徠憶懺憂愾懷態慫憮慪悵愴憐總懟懌戀恆懇惡慟懨愷惻惱惲悅愨懸慳悞憫驚懼慘懲憊愜慚憚慣慍憤憒願懾憖懣懶懍戇戔戲戧戰戩戱戶撲執擴捫掃揚擾撫拋摶摳掄搶護報擔擬攏揀擁攔擰撥擇掛摯攣掗撾撻挾撓擋撟掙擠揮撏挩撈損撿換搗據擄摑擲撣摻摜攬搵撳攙擱摟揯攪攜攝攄擺搖擯攤攖撐攆擷擼攛㩵擻攢敵敓斂斆數齋斕斬斷無舊時曠暘曇暱晝曨顯晉曬曉曄暈暉暫曖術樸機殺雜權槓條來楊榪傑極構樅樞棗櫪梘棖槍楓梟櫃檸檉梔柵標棧櫛櫳棟櫨櫟欄樹棲樣欒椏橈楨檔榿橋樺檜槳樁樳夢檮棶槤檢梲欞稜槨槼櫝槧槶欏樿橢槮樓欖榲櫬櫚櫸樧檟檻檳櫧橫檣櫻櫫櫥櫓櫞檁歡歟歐殲歿殤殘殞殮殫殯毆毀轂畢斃氈毿氌氣氫氬氳匯漢湯洶澐溝沒灃漚瀝淪滄渢溈滬濘淚澩瀧瀘濼瀉潑澤涇潔灑窪浹淺漿澆湞溮濁測澮濟瀏滻渾滸濃潯濜塗湧涗濤澇淶漣潿渦溳渙滌潤澗漲澀澱淵淥漬瀆漸澠漁瀋滲溫遊灣溼濚潰濺漵漊潷滾滯灩灄滿瀅濾濫灤濱灘澦瀠瀟瀲濰潛瀦瀂瀾瀨瀕灝滅燈靈災燦煬爐燉煒熗點煉熾爍爛烴燭煙煩燒燁燴燙燼熱煥燜燾熅燻愛爺牘犛牽犧犢狀獷獁猶狽獮獰獨狹獅獪猙獄猻獫獵獼玀豬貓蝟獻獺璣璵瑒瑪瑋環現瑲璽琺瓏璫琿璡璉瑣瓊瑤璦璸瓔瓚甕甌電畫暢疇癤療瘧癘瘍癧瘲瘡瘋皰痾癰痙癢瘂癆瘓癇癉瘮瘞瘻癟癱癮癭癩癬癲皚皺皸盞鹽監蓋盜盤瞘眥矓睜睞瞼瞶瞞矚矯磯礬礦碭碼磚硨硯碸礪礱礫礎硜碩硤磽磑礄確磠礙磧磣鹼禮禡禕禰禎禱禍稟祿禪離禿稈種祕積稱穢穠穭稅穌穩穡穭窮竊竅窵窯竄窩窺竇窶豎競篤筍筆筧箋籠籩築篳篩簹箏籌篔簽篠簡籙簀篋籜籮簞簫簣簍籃籛籬籪籟糴類秈糶糲粵糞糧糝餱餈緊縶縕緪糹糾紆紅紂纖紇約級紈纊紀紉緯紜紘純紕紗綱納紝縱綸紛紙紋紡紵紖紐紓線紺紲紱練組紳細織終縐絆紼絀紹繹經紿綁絨結絝繞絰絎繪給絢絳絡絕絞統綆綃絹繡綌綏絛繼綈績緒綾緓續綺緋綽鞝緄繩維綿綬繃綢綯綹綣綜綻綰綠綴緇緙緗緘緬纜緹緲緝縕繢緦綞緞緶線緱縋緩締縷編緡緣縉縛縟縝縫縗縞纏縭縊縑繽縹縵縲纓縮繆繅纈繚繕繒韁繾繰繯繳纘罌網羅罰罷羆羈羥羨翹翽翬耮耬聳恥聶聾職聹聯聵聰肅腸膚骯餚腎腫脹脅膽勝朧腖臚脛膠脈膾髒臍腦膿臠腳脫腡臉臘醃膕顎膩靦膃騰臏羶臢輿艤艦艙艫艱豔藝節羋薌蕪蘆蓯葦藶莧萇蒼苧蘇薴蘋範莖蘢蔦塋煢繭荊薦薘莢蕘蓽萴蕎薈薺蕩榮葷滎犖熒蕁藎蓀蔭蕒葒葤藥蒞萊蓮蒔萵薟獲蕕瑩鶯蓴蘀蘿螢營縈蕭薩蔥蒕蕆蕢蔣蔞醟藍薊蘺蕷鎣驀虆薔蘞藺藹薀蘄蘊藪蘚蘊櫱虜慮虛蟲虯蟣蝨雖蝦蠆蝕蟻螞蠁蠶蠔蜆蠱蠣蟶蠻蟄蛺蟯螄蠐蛻蝸蠟蠅蟈蟬蠍螻蠑螿蟎蠨釁銜補襯袞襖嫋褘襪襲襏裝襠褌褳襝褲襉褸襤襴見觀覎規覓視覘覽覺覬覡覿覥覦覯覲覷觴觸觶誾讋譽謄訁計訂訃認譏訐訌討讓訕訖託訓議訊記訒講諱謳詎訝訥許訛論訩訟諷設訪訣證詁訶評詛識詗詐訴診詆謅詞詘詔詖譯詒誆誄試詿詩詰詼誠誅詵話誕詬詮詭詢詣諍該詳詫諢詡譸誡誣語誚誤誥誘誨誑說誦誒請諸諏諾讀諑誹課諉諛誰諗調諂諒諄誶談讅誼謀諶諜謊諫諧謔謁謂諤諭諼讒諮諳諺諦謎諞諝謨讜謖謝謠謗諡謙謐謹謾謫譾謬譚譖譙讕譜譎讞譴譫讖豶貝貞負貟貢財責賢敗賬貨質販貪貧貶購貯貫貳賤賁貰貼貴貺貸貿費賀貽賊贄賈賄貲賃賂贓資賅贐賕賑賚賒賦賭齎贖賞賜贔賙賡賠賧賴賵贅賻賺賽賾贗贊贇贈贍贏贛赬趙趕趨趲躉躍蹌蹠躒踐躂蹺蹕躚躋躊蹤躓躑躡蹣躕躥躪躦軀轀車軋軌軒軑軔轉軛輪軟轟軲軻轤軸軹軼軤軫轢軺輕軾載輊轎輈輇輅較輒輔輛輦輩輝輥輞輬輟輜輳輻輯轀輸轡轅轄輾轆轍轔辭闢辯辮邊遼達遷過邁運還這進遠違連遲邇逕跡適選遜遞邐邏遺遙鄧鄺鄔郵鄒鄴鄰鬱郟鄶鄭鄆酈鄖鄲酇醞醱醬釅釃釀醞採釋裡鑑鑾鏨釒釓釔針釘釗釙釕釷釺釧釤鈒釩釣鍆釹鍚釵鈃鈣鈈鈦鉅鈍鈔鐘鈉鋇鋼鈑鈐鑰欽鈞鎢鉤鈧鈁鈥鈄鈕鈀鈺錢鉦鉗鈷缽鈳鉕鈽鈸鉞鑽鉬鉭鉀鈿鈾鐵鉑鈴鑠鉛鉚鉋鈰鉉鉈鉍鈮鈹鐸鉶銬銠鉺鋩錏銪鋮鋏鋣鐃銍鐺銅鋁銱銦鎧鍘銖銑鋌銩銛鏵銓鎩鉿銚鉻銘錚銫鉸銥鏟銃鐋銨銀銣鑄鐒鋪鋙錸鋱鏈鏗銷鎖鋰鋥鋤鍋鋯鋨鏽銼鋝鋒鋅鋶鐦鐧銳銻鋃鋟鋦錒錆鍺鍩錯錨錛錡鍀錁錕錩錫錮鑼錘錐錦鑕鍁錈鍃錇錟錠鍵鋸錳錙鍥鍈鍇鏘鍶鍔鍤鍬鍾鍛鎪鍠鍰鎄鍍鎂鏤鎡鐨鎇鏌鎮鎛鎘鑷钂鐫鎳鎿鎦鎬鎊鎰鎵鑌鎔鏢鏜鏝鏍鏰鏞鏡鏑鏃鏇鏐鐔钁鐐鏷鑥鐓鑭鐠鑹鏹鐙鑊鐳鐶鐲鐮鐿鑔鑣鑞鑱鑲長門閂閃閆閈閉問闖閏闈閒閎間閔閌悶閘鬧閨聞闥閩閭闓閥閣閡閫鬮閱閬闍閾閹閶鬩閿閽閻閼闡闌闃闠闊闋闔闐闒闕闞闤隊陽陰陣階際陸隴陳陘陝隯隉隕險隨隱隸雋難僱雛讎靂霧霽黴霢靄靚靝靜靨韃鞽韉韝韋韌韍韓韙韞韜韻頁頂頃頇項順須頊頑顧頓頎頒頌頏預顱領頗頸頡頰頲頜潁熲頦頤頻頮頹頷頴穎顆題顒顎顓顏額顳顢顛顙顥纇顫顬顰顴風颺颭颮颯颶颸颼颻飀飄飆飈飛饗饜飠飣飢飥餳飩餼飪飫飭飯飲餞飾飽飼飿飴餌饒餉餄餎餃餏餅餑餖餓餘餒餕餜餛餡館餷饋餶餿饞饁饃餺餾饈饉饅饊饌饢馬馭馱馴馳驅馹駁驢駔駛駟駙駒騶駐駝駑駕驛駘驍罵駰驕驊駱駭駢驫驪騁驗騂駸駿騏騎騍騅騌驌驂騙騭騤騷騖驁騮騫騸驃騾驄驏驟驥驦驤髏髖髕鬢鬹魘魎魚魛魢魷魨魯魴䰾魺鮁鮃鯰鱸鮋鮓鮒鮊鮑鱟鮍鮐鮭鮚鮳鮪鮞鮦鰂鮜鱠鱭鮫鮮鮺鯗鱘鯁鱺鰱鰹鯉鰣鰷鯀鯊鯇鮶鯽鯒鯖鯪鯕鯫鯡鯤鯧鯝鯢鯰鯛鯨鰺鯴鯔鱝鰈鰏鱨鯷鰮鰃鰓鱷鰍鰒鰉鰁鱂鯿鰠鰲鰭鰨鰥鰩鰟鰜鰳鰾鱈鱉鰻鰵鱅䲁鰼鱖鱔鱗鱒鱯鱤鱧鱣䲘鳥鳩雞鳶鳴鳲鷗鴉鶬鴇鴆鴣鶇鸕鴨鴞鴦鴒鴟鴝鴛鷽鴕鷥鷙鴯鴰鵂鴴鵃鴿鸞鴻鵐鵓鸝鵑鵠鵝鵒鷳鵜鵡鵲鶓鵪鵾鵯鵬鵮鶉鶊鵷鷫鶘鶡鶚鶻鶖鷀鶥鶩鷊鷂鶲鶹鶺鷁鶼鶴鷖鸚鷓鷚鷯鷦鷲鷸鷺䴉鸇鷹鸌鸏鸛鸘鹺麥麩麴麵麼黃黌黶黷黲黽黿鼂鼉鼴齊齏齒齔齕齗齟齡齙齠齜齦齬齪齲齷龍龔龕龜䃮䥑鿓鎶偽啟吃嫻媯峰么梁簷汙洩溈潀為床痺痴皂著睪灶粽韁才群唇參蒍眾裡核踴缽針鯰麵顎",SO="与专业丛东丝丢两严丧个临为丽举义乌乐乔习乡书买乱争亏亚产亩亲亵亸亿仅从仑仓仪们众优会伛伞伟传伡伣伤伥伦伧伪伫体佥侠侣侥侦侧侨侩侪侬侭俣俦俨俩俪俫俭债倾偬偻偾偿傤傥傧储傩儿兑兖兰关兴兹养兽冁内冈册写军农冯冲决况冻净凄凉减凑凛凤凫凭凯击凿刍刘则刚创删别刬刭刹刽刾刿剀剂剐剑剥剧劝办务劢动励劲劳势勋勚匀匦匮区医华协单卖卢卤卧卫却卺厅历厉压厌厍厐厕厢厣厦厨厩厮县叁参叆叇双发变叙叠号叹叽吓吕吗吨听启吴呐呒呓呕呖呗员呙呛呜咏咙咛咝咤响哑哒哓哔哕哗哙哜哝哟唛唝唠唡唢唤啧啬啭啮啯啰啴啸喷喽喾嗫嗳嘘嘤嘱噜嚣团园囱围囵国图圆圣圹场块坚坛坜坝坞坟坠垄垅垆垒垦垩垫垭垯垱垲垴埘埙埚堑堕塆墙壮声壳壶壸处备复够头夹夺奁奂奋奖奥妆妇妈妩妪妫姗姹娄娅娆娇娈娱娲娴婳婴婵婶媪媭嫒嫔嫱嬷孙学孪宁宝实宠审宪宫宽宾寝对寻导寿将尔尘尝尧尴尽层屃屉届属屡屦屿岁岂岖岗岘岚岛岭岽岿峃峄峡峣峤峥峦崂崃崄崭嵘嵚嵝巅巩巯币帅师帏帐帜带帧帮帱帻帼幂并庄庆庐庑库应庙庞废庼廪开异弃弑张弥弪弯弹强归当录彟彦彨彻径徕忆忏忧忾怀态怂怃怄怅怆怜总怼怿恋恒恳恶恸恹恺恻恼恽悦悫悬悭悮悯惊惧惨惩惫惬惭惮惯愠愤愦慑慭懑懒懔戆戋戏戗战戬戯户扑执扩扪扫扬扰抚抛抟抠抡抢护报担拟拢拣拥拦拧拨择挚挛挜挝挞挟挠挡挢挣挤挥挦捝捞损捡换捣掳掴掷掸掺掼揽揾揿搀搁搂搄搅携摄摅摆摇摈摊撄撑撵撷撸撺擜擞攒敌敚敛敩数斋斓斩断无旧时旷旸昙昵昼昽显晋晒晓晔晕晖暂暧术机杀杂权条来杨杩构枞枢枣枥枧枨枪枫枭柠柽栀栅标栈栉栊栋栌栎栏树栖样栾桠桡桢档桤桥桦桧桨桩桪梦梼梾梿检棁棂椁椝椟椠椢椤椫椭椮楼榄榅榇榈榉榝槚槛槟槠横樯樱橥橱橹橼檩欢欤欧歼殁殇残殒殓殚殡殴毁毂毕毙毡毵氇气氢氩氲汇汉汤汹沄沟没沣沤沥沦沧沨沩沪泞泪泶泷泸泺泻泼泽泾洁洒洼浃浅浆浇浈浉浊测浍济浏浐浑浒浓浔浕涚涛涝涞涟涠涡涢涣涤润涧涨涩渊渌渍渎渐渑渔渖渗温湾湿溁溃溅溆溇滗滚滞滟滠满滢滤滥滦滨滩滪潆潇潋潍潜潴澛澜濑濒灏灭灯灵灾灿炀炉炖炜炝点炼炽烁烂烃烛烟烦烧烨烩烫烬热焕焖焘煴爱爷牍牦牵牺犊状犷犸犹狈狝狞独狭狮狯狰狱狲猃猎猕猡猪猫猬献獭玑玙玚玛玮环现玱玺珐珑珰珲琎琏琐琼瑶瑷瑸璎瓒瓮瓯电画畅畴疖疗疟疠疡疬疭疮疯疱疴痈痉痒痖痨痪痫瘅瘆瘗瘘瘪瘫瘾瘿癞癣癫皑皱皲盏盐监盖盗盘眍眦眬睁睐睑瞆瞒瞩矫矶矾矿砀码砖砗砚砜砺砻砾础硁硕硖硗硙硚硵碍碛碜碱礼祃祎祢祯祷祸禀禄禅离秃秆秘积称秽秾稆税稣稳穑穞穷窃窍窎窑窜窝窥窦窭竖竞笃笋笔笕笺笼笾筚筛筜筝筹筼签筿简箓箦箧箨箩箪箫篑篓篮篯篱簖籁籴类籼粜粝粤粪粮糁糇糍紧絷緼縆纟纠纡红纣纤纥约级纨纩纪纫纬纭纮纯纰纱纲纳纴纵纶纷纸纹纺纻纼纽纾线绀绁绂练组绅细织终绉绊绋绌绍绎经绐绑绒结绔绕绖绗绘给绚绛络绝绞统绠绡绢绣绤绥绦继绨绩绪绫绬续绮绯绰绱绲绳维绵绶绷绸绹绺绻综绽绾绿缀缁缂缃缄缅缆缇缈缉缊缋缌缍缎缏缐缑缒缓缔缕编缗缘缙缚缛缜缝缞缟缠缡缢缣缤缥缦缧缨缩缪缫缬缭缮缯缰缱缲缳缴缵罂网罗罚罢罴羁羟羡翘翙翚耢耧耸耻聂聋职聍联聩聪肃肠肤肮肴肾肿胀胁胆胧胨胪胫胶脉脍脏脐脑脓脔脚脱脶脸腘腭腻腼腽腾膑臜舆舣舰舱舻艰艳艺节芈芗芜芦苁苇苈苋苌苍苎苏茎茏茑茔茕茧荆荙荚荛荜荝荞荟荠荡荣荤荥荦荧荨荩荪荫荬荭荮药莅莱莲莳莴莶获莸莹莺莼萚萝萤营萦萧萨葱蒀蒇蒉蒋蒌蒏蓝蓟蓠蓣蓥蓦蔂蔷蔹蔺蔼蕰蕲蕴薮藓藴蘖虏虑虚虬虮虱虽虾虿蚀蚁蚂蚃蚕蚬蛊蛎蛏蛮蛰蛱蛲蛳蛴蜕蜗蝇蝈蝉蝼蝾螀螨蟏衅衔补衬衮袄袅袆袜袭袯装裆裈裢裣裤裥褛褴襕见观觃规觅视觇览觉觊觋觌觍觎觏觐觑觞触觯訚詟誉誊讠计订讣认讥讦讧讨让讪讫讬训议讯记讱讲讳讴讵讶讷许讹论讻讼讽设访诀证诂诃评诅识诇诈诉诊诋诌词诎诏诐译诒诓诔试诖诗诘诙诚诛诜话诞诟诠诡询诣诤该详诧诨诩诪诫诬语诮误诰诱诲诳说诵诶请诸诹诺读诼诽课诿谀谁谂调谄谅谆谇谈谉谊谋谌谍谎谏谐谑谒谓谔谕谖谗谘谙谚谛谜谝谞谟谠谡谢谣谤谥谦谧谨谩谪谫谬谭谮谯谰谱谲谳谴谵谶豮贝贞负贠贡财责贤败账货质贩贪贫贬购贮贯贰贱贲贳贴贵贶贷贸费贺贻贼贽贾贿赀赁赂赃资赅赆赇赈赉赊赋赌赍赎赏赐赑赒赓赔赕赖赗赘赙赚赛赜赝赞赟赠赡赢赣赪赵赶趋趱趸跃跄跞践跶跷跸跹跻踌踪踬踯蹑蹒蹰蹿躏躜躯輼车轧轨轩轪轫转轭轮软轰轱轲轳轴轵轶轷轸轹轺轻轼载轾轿辀辁辂较辄辅辆辇辈辉辊辋辌辍辎辏辐辑辒输辔辕辖辗辘辙辚辞辩辫边辽达迁过迈运还这进远违连迟迩迳迹选逊递逦逻遗遥邓邝邬邮邹邺邻郏郐郑郓郦郧郸酂酝酦酱酽酾酿醖释鉴銮錾钅钆钇针钉钊钋钌钍钎钏钐钑钒钓钔钕钖钗钘钙钚钛钜钝钞钟钠钡钢钣钤钥钦钧钨钩钪钫钬钭钮钯钰钱钲钳钴钵钶钷钸钹钺钻钼钽钾钿铀铁铂铃铄铅铆铇铈铉铊铋铌铍铎铏铐铑铒铓铔铕铖铗铘铙铚铛铜铝铞铟铠铡铢铣铤铥铦铧铨铩铪铫铬铭铮铯铰铱铲铳铴铵银铷铸铹铺铻铼铽链铿销锁锂锃锄锅锆锇锈锉锊锋锌锍锎锏锐锑锒锓锔锕锖锗锘错锚锛锜锝锞锟锠锡锢锣锤锥锦锧锨锩锪锫锬锭键锯锰锱锲锳锴锵锶锷锸锹锺锻锼锽锾锿镀镁镂镃镄镅镆镇镈镉镊镋镌镍镎镏镐镑镒镓镔镕镖镗镘镙镚镛镜镝镞镟镠镡镢镣镤镥镦镧镨镩镪镫镬镭镮镯镰镱镲镳镴镵镶长门闩闪闫闬闭问闯闰闱闲闳间闵闶闷闸闹闺闻闼闽闾闿阀阁阂阃阄阅阆阇阈阉阊阋阌阍阎阏阐阑阒阓阔阕阖阗阘阙阚阛队阳阴阵阶际陆陇陈陉陕陦陧陨险随隐隶隽难雏雠雳雾霁霉霡霭靓靔静靥鞑鞒鞯鞲韦韧韨韩韪韫韬韵页顶顷顸项顺须顼顽顾顿颀颁颂颃预颅领颇颈颉颊颋颌颍颎颏颐频颒颓颔颕颖颗题颙颚颛颜额颞颟颠颡颢颣颤颥颦颧风飏飐飑飒飓飔飕飖飗飘飙飚飞飨餍饣饤饥饦饧饨饩饪饫饬饭饮饯饰饱饲饳饴饵饶饷饸饹饺饻饼饽饾饿馀馁馂馃馄馅馆馇馈馉馊馋馌馍馎馏馐馑馒馓馔馕马驭驮驯驰驱驲驳驴驵驶驷驸驹驺驻驼驽驾驿骀骁骂骃骄骅骆骇骈骉骊骋验骍骎骏骐骑骒骓骔骕骖骗骘骙骚骛骜骝骞骟骠骡骢骣骤骥骦骧髅髋髌鬓鬶魇魉鱼鱽鱾鱿鲀鲁鲂鲃鲄鲅鲆鲇鲈鲉鲊鲋鲌鲍鲎鲏鲐鲑鲒鲓鲔鲕鲖鲗鲘鲙鲚鲛鲜鲝鲞鲟鲠鲡鲢鲣鲤鲥鲦鲧鲨鲩鲪鲫鲬鲭鲮鲯鲰鲱鲲鲳鲴鲵鲶鲷鲸鲹鲺鲻鲼鲽鲾鲿鳀鳁鳂鳃鳄鳅鳆鳇鳈鳉鳊鳋鳌鳍鳎鳏鳐鳑鳒鳓鳔鳕鳖鳗鳘鳙鳚鳛鳜鳝鳞鳟鳠鳡鳢鳣鳤鸟鸠鸡鸢鸣鸤鸥鸦鸧鸨鸩鸪鸫鸬鸭鸮鸯鸰鸱鸲鸳鸴鸵鸶鸷鸸鸹鸺鸻鸼鸽鸾鸿鹀鹁鹂鹃鹄鹅鹆鹇鹈鹉鹊鹋鹌鹍鹎鹏鹐鹑鹒鹓鹔鹕鹖鹗鹘鹙鹚鹛鹜鹝鹞鹟鹠鹡鹢鹣鹤鹥鹦鹧鹨鹩鹪鹫鹬鹭鹮鹯鹰鹱鹲鹳鹴鹾麦麸麹麺麽黄黉黡黩黪黾鼋鼌鼍鼹齐齑齿龀龁龂龃龄龅龆龇龈龉龊龋龌龙龚龛龟鿎鿏鿒鿔幺檐污泄潨痹着睾踊",P={"头发": "頭髮", "理发": "理髮", "皇后": "皇后", "公里": "公里", "里程": "里程", "干净": "乾淨", "干燥": "乾燥", "饼干": "餅乾", "干部": "幹部", "干活": "幹活", "干嘛": "幹嘛", "能干": "能幹", "干什么": "幹什麼", "干掉": "幹掉", "关系": "關係", "没关系": "沒關係", "联系": "聯繫", "维系": "維繫", "系上": "繫上", "复杂": "複雜", "复制": "複製", "重复": "重複", "复核": "複核", "复查": "複查", "复测": "複測", "复检": "複檢", "复盘": "複盤", "复习": "複習", "复印": "複印", "复数": "複數", "复合": "複合", "复选": "複選", "回复": "回覆", "答复": "答覆", "反复": "反覆", "日历": "日曆", "历法": "曆法", "农历": "農曆", "阳历": "陽曆", "阴历": "陰曆", "制造": "製造", "制作": "製作", "制程": "製程", "制品": "製品", "制成": "製成", "制图": "製圖", "制表": "製表", "研制": "研製", "试制": "試製", "绘制": "繪製", "定制": "訂製", "自制": "自製", "订制": "訂製", "压制": "壓製", "印制": "印製", "监制": "監製", "复制品": "複製品", "老板": "老闆", "手表": "手錶", "钟表": "鐘錶", "标签": "標籤", "抽签": "抽籤", "书签": "書籤", "放松": "放鬆", "轻松": "輕鬆", "松动": "鬆動", "松开": "鬆開", "松散": "鬆散", "松懈": "鬆懈", "冲洗": "沖洗", "冲泡": "沖泡", "冲水": "沖水", "一只": "一隻", "两只": "兩隻", "几只": "幾隻", "面条": "麵條", "面包": "麵包", "面粉": "麵粉", "汇整": "彙整", "汇总": "彙總", "词汇": "詞彙", "汇编": "彙編", "批准": "批准", "核准": "核准", "准许": "准許", "不准": "不准", "准予": "准予", "细致": "細緻", "精致": "精緻", "游泳": "游泳", "周一": "週一", "周二": "週二", "周三": "週三", "周四": "週四", "周五": "週五", "周六": "週六", "周日": "週日", "周天": "週天", "周末": "週末", "周报": "週報", "周会": "週會", "周期": "週期", "周年": "週年", "周转": "週轉", "下周": "下週", "本周": "本週", "上周": "上週", "每周": "每週", "这周": "這週", "两周": "兩週", "一周": "一週", "几周": "幾週", "三周": "三週", "四周": "四週", "前一周": "前一週", "台风": "颱風", "柜台": "櫃檯", "吧台": "吧檯", "台灯": "檯燈", "一干二净": "一乾二淨", "茶几": "茶几", "风采": "風采", "神采": "神采", "台账": "台帳", "尽管": "儘管", "合并": "合併", "吞并": "吞併", "兼并": "兼併", "并购": "併購", "借鉴": "借鑒", "凭借": "憑藉", "借口": "藉口", "占卜": "占卜"};const M=new Map();for(let i=0;i<A.length;i++)M.set(A[i],B[i]);const PM=new Map(Object.entries(P));const RE=new RegExp(Object.keys(P).sort((a,b)=>b.length-a.length).join("|")+"|[\\u4e00-\\u9fff]","g");const SOS=new Set(SO);
+const conv=s=>String(s||"").replace(RE,x=>PM.get(x)||M.get(x)||x);
+const simpCount=s=>{let n=0;for(const c of String(s||""))if(SOS.has(c))n++;return n};
+return {conv,simpCount};})();
+</script>
+
 <script id="analyzer">
 const MeetingAnalyzer = (() => {
   // ================= 基本工具 =================
@@ -198,17 +206,22 @@ const MeetingAnalyzer = (() => {
   const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const fmt = sec => { sec = Math.max(0, Math.round(sec)); return String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0"); };
   const isEn = s => !new RegExp("[" + CJK + "]").test(s);
-  const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+  const cap = s => s && !/^[a-z][a-z0-9+.-]*:\/\//i.test(s) ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+  // 部門／單位（可當 DRI 或確認對象）
+  const DEPT = "品保|品管|採購|采购|生管|物管|資材|人資|HR|IT|資訊|業務|业务|工程|製造|制造|研發|研发|財務|财务|會計|法務|倉庫|仓库|物流|廠務|设备|設備|製程|制程|客服|行銷|PM|QA|QC|QE|PE|ME|EE|IE|RD|SQE|PMC|EHS|工安|供應商|供应商|廠商|厂商|客戶|客户|主管|老闆|老板";
+  // 語音辨識（Whisper）常見的幻覺句：靜音時會冒出影片字幕用語
+  const NOISE = /(謝謝觀看|谢谢观看|感謝觀看|感谢观看|謝謝收看|谢谢收看|不吝點讚|不吝点赞|點讚|点赞|訂閱|订阅|轉發|转发|打賞|打赏|明鏡|明镜|字幕由|字幕志願者|字幕志愿者|字幕組|字幕组|中文字幕|Amara\.org|下集再見|下期再见|下期再見|thank(?:s| you) for watching|please subscribe|subtitles by|like and subscribe)/i;
+  const PRONOUN = /^(?:them|it|us|him|her|they|this|that|me|you|Them|It|Us|Him|Her|They|This|That)$/;
 
   // 讓口語變成記錄用語
   function tidy(t) {
     t = t.replace(/\s+/g, " ")
       .replace(new RegExp("([" + CJK + "])\\s+([" + CJK + "])", "g"), "$1$2")
       .replace(new RegExp("([" + CJK + "])\\s+([" + CJK + "])", "g"), "$1$2");
-    t = t.replace(/[，,、]{2,}/g, "，").replace(/^[\s，,、;；:：.。]+|[\s，,、;；:：。！？!?.]+$/g, "");
+    t = t.replace(/[（(]\s*[，,、;；]?\s*[)）]/g, "").replace(/[，,、]{2,}/g, "，").replace(/^[\s，,、;；:：.。]+|[\s，,、;；:：。！？!?.]+$/g, "");
     return t.trim();
   }
-  const LEAD = /^(好的|好啦|好|那麼|那我們|那|嗯+|呃+|啊|欸|喔|哦|對對+|對|然後|所以說|所以|但是|不過|可是|而且|另外就是|另外|再來是|再來|還有就是|還有|就是說|就是|其實|基本上|ok|okay|so|and|but|um+|uh+|well|alright|right)(?=[\s，,]|[一-鿿]|$)[\s，,]*/i;
+  const LEAD = /^(好的|好啦|好|那這樣的話|這樣的話|這樣子的話|那麼|那我們|那(?![個个邊边裡里樣样])|嗯+|呃+|啊|欸|喔|哦|對對+|對|然後|所以說|所以|但是|不過|可是|而且|另外就是|另外|再來是|再來|還有就是|還有|就是說|就是|其實|基本上|ok|okay|so|and|but|um+|uh+|well|alright|right)(?=[\s，,]|[一-鿿]|$)[\s，,]*/i;
   const TAIL = /(好不好|好嗎|可以嗎|對不對|對吧|ok嗎|OK嗎|沒問題吧|是不是|喔|啦|吧|耶|嘛|這樣子|這樣)[？?。]?$/;
   function clean(t) {
     t = tidy(t);
@@ -226,38 +239,59 @@ const MeetingAnalyzer = (() => {
   const R = {
     explicit: /([負负][責责]|跟[進进]|追[蹤踪]|待[辦办]|行[動动][項项]|指派|action item|\btodo\b|to-do|follow[- ]?up|assign(ed)? to|\bowner\b|deadline)/i,
     self: /(我[來来]|我[會会]|我去|我[們们][會会]|i'?ll\b|we'?ll\b|\bwill (send|prepare|update|check|follow|provide|share|draft|schedule|arrange|fix|review|finish|complete|submit|contact|deliver|look|work|set|create|organize|collect)|is going to|are going to|take care of)/i,
-    verb: /([處处]理|安排|[準准][備备]|完成|提供|更新|提交|寄|[發发][給给]|[發发]出|回[覆复]|整理|[規规][劃划]|[執执]行|[聯联][絡络系繫]|通知|修改|[調调]整|[導导]入|[評评]估|[測测]試|[驗验][證证]|排程|[設设]定|建立|上[傳传]|申[請请]|採[購购]|下[單单]|改善|[優优]化|[產产]出|彙整|回[報报]|提出|追|做|寫|改|send|prepare|update|provide|share|draft|schedule|arrange|fix|review|finish|complete|submit|contact|deliver|implement|test|verify|evaluate|order|collect|report)/i,
+    verb: /(分析|[調调]查|[檢检][討讨]|排查|[處处]理|安排|[準准][備备]|完成|提供|更新|提交|寄|[發发][給给]|[發发]出|回[覆复]|整理|[規规][劃划]|[執执]行|[聯联][絡络系繫]|通知|修改|[調调]整|[導导]入|[評评]估|[測测]試|[驗验][證证]|排程|[設设]定|建立|上[傳传]|申[請请]|採[購购]|下[單单]|改善|[優优]化|[產产]出|彙整|回[報报]|提出|追|做|寫|改|send|prepare|update|provide|share|draft|schedule|arrange|fix|review|finish|complete|submit|contact|deliver|implement|test|verify|evaluate|order|collect|report)/i,
     ask: /(請|请|麻[煩烦]|需要|必[須须]|記得|记得|務必|务必|要|\bplease\b|\bneed(s)? to\b|\bmust\b|\bshould\b|have to)/i,
-    confirm: /(待[確确][認认]|[確确][認认]|不[確确]定|待定|未定|尚未[決决]定|[還还][沒没][決决]定|再[問问]|[問问]一下|[問问][問问]看|[問问](客[戶户]|廠商|供[應应]商|採購|主管|老闆)|[詢询][問问]|[釐厘]清|核[對对]|查一下|\btbd\b|to be confirmed|\bconfirm|double[- ]check|check with|clarify|not sure|\bunsure\b|\bpending\b|verify with|find out)/i,
+    confirm: /([還还]?[沒没]定|(?:會|会|去|再|要)[問问](?![題题])|(?:跟|和|與|与|向)[^，,。\s]{1,8}?(?:討論|讨论|商量|請示|请示)|don'?t know|do not know|not clear|unclear|\btbc\b|to be determined|待[確确][認认]|[確确][認认]|不[確确]定|待定|未定|尚未[決决]定|[還还][沒没][決决]定|再[問问]|[問问]一下|[問问][問问]看|[問问](客[戶户]|廠商|供[應应]商|採購|主管|老闆)|[詢询][問问]|[釐厘]清|核[對对]|查一下|\btbd\b|to be confirmed|\bconfirm|double[- ]check|check with|clarify|not sure|\bunsure\b|\bpending\b|verify with|find out)/i,
     decideQ: /(要不要|是否|能不能|可不可以|[還还]是要|有[沒没]有要|[會会]不[會会]|\bwhether\b|should we|do we need|can we)/i,
     question: /([嗎吗]|[？?])$/,
     done: /(已[確确][認认]|[確确][認认](過|过|了|好了|完)|\bconfirmed\b)/i,
     decision: /([決决]定|[結结][論论]|共[識识]|同意|定案|拍板|批准|核准|就[這这][樣样](決定|决定|定|辦|办)|就這麼定|\bagreed\b|\bdecided\b|\bdecision\b|conclusion|approved|let'?s go with|finali[sz]ed)/i,
-    opening: /(開始(今天|本次|這次)?的?.{0,6}(會議|週會|周会|例會|會)|今天(的)?會議(開始|先)|謝謝(大家|各位)|散會|今天就先到這|就先這樣|let'?s (get )?start|get started|thank(s| you) (all|everyone)|that'?s all)/i,
+    opening: /(^(好|好的|那|OK|ok|okay)?[\s，,]*(我們|我们)?(來)?開始(吧)?$|^(好|好的|那|OK)?[\s，,]*我们开始$|大家好|各位好|^(今天)?(主要|要)?(討論|讨论|報告|报告|看)(的是)?[兩两幾几一二三四五六七八九十\d]+(件事|個議題|个议题|個主題|點|点)|any other business|\bAOB\b|anything else\?|no other (questions|business)|that'?s (it|all) for today|開始(今天|本次|這次)?的?.{0,6}(會議|週會|周会|例會|會)|今天(的)?會議(開始|先)|謝謝(大家|各位)|散會|今天就先到這|就先這樣|let'?s (get )?start|get started|thank(s| you) (all|everyone)|that'?s all)/i,
     due: /((今天|明天)?(下班|中午|開會|会议|會議)前|今天|明天|後天|后天|月底|月初|年底|下下週[一二三四五六日天]?|(本|這|这|下)(個|个)?(週|周|月)[一二三四五六日天]?|(週|周)[一二三四五六日天]|\d{1,2}\s*[\/月]\s*\d{1,2}\s*[日號号]?|\d{1,2}\s*[號号]|\bEOD\b|\bEOW\b|end of (the )?(day|week|month)|(next |this )?(mon|tues|wednes|thurs|fri|satur|sun)day|tomorrow|tonight|next week|next month|(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.? \d{1,2})(之前|以前|為止|前)?/i,
   };
+  R.ack = new RegExp("^(?:W)(?:[\\s，,、。.!！~～]*(?:W))*[\\s，,、。.!！~～]*$".replace(/W/g, "好|好的|好喔|好啊|好啦|OK|ok|Okay|okay|沒問題|没问题|收到|了解|知道了|可以|行|嗯+|對|对|是的|是|同意|贊成|赞成|沒意見|没意见|我同意|大家都同意|一致同意|我來弄|我来弄|我來處理|我来处理|我會處理|我会处理|我來|我来|我會|我会|處理|弄|我們會盡量|我们会尽量|會盡量|会尽量|盡量|尽量|sure|will do|got it|noted|yes|yep|yeah|agreed|no problem|sounds good|I'?ll have it ready|I'?ll do it|on it|copy that|thanks"), "i");
+  R.agreeQ = /^(?:那|那麼|這樣|这样|好)?[\s，,]*(?:大家|各位)?(?:(?:有沒有|有没有)(?:問題|问题|意見|意见|其他意見|其他問題)|(?:都)?(?:同意|贊成|赞成|OK|ok|可以|沒問題|没问题)(?:嗎|吗|呢|嘛|吧)?[？?]|(?:都)?(?:同意|贊成|赞成|OK|ok|可以|沒問題|没问题)(?:嗎|吗|呢|嘛))[？?]?$|^(?:any (?:other )?(?:questions|objections|comments)|(?:are we|is everyone) (?:ok|okay|good|aligned|agreed)(?: with (?:this|that))?|(?:all|everyone) agree[sd]?)\?$/i;
+  R.negDecision = /((還|还|尚|都)?(沒|没|未|不)(有)?(決定|决定|定案|共識|共识|結論|结论|同意|核准|批准)|not (yet )?(decided|agreed|approved|finali[sz]ed)|no decision)/i;
   const BAD_OWNER = new Set("我們 我们 大家 你們 你们 他們 他们 我 你 他 她 We I You They It This That He She Who What Then So And But Also Let Please Next Need Our The If OK Okay Regarding Moving SOP UPH".split(" "));
 
   // ================= 斷句（處理沒標點的語音辨識文字） =================
-  const BREAK = ["然後","所以","另外","接下來","再來","還有就是","但是","不過","可是","因為","首先","最後","目前","主要","現在","預計","那我們","好那","對了","那結論","結論就是","結論是","大家同意","這個我們","這個要","這部分要","這件事","第[一二三四五六七八九十]+(?:個|个)?(?:議題|點|項)","下一(?:個|个)?(?:議題|主題|項)"];
+  const BREAK = ["然後","所以","另外","接下來","再來","還有就是","但是","不過","可是","因為","首先","最後","目前","主要","現在","預計","那我們","好那","對了","那結論","結論就是","結論是","大家同意","這個我們","這個要","這部分要","這件事","第[一二三四五六七八九十]+(?:個|个)?(?:議題|點|項)","第[一二三四五六七八九十]+(?:個|个|件事)是","下一(?:個|个)?(?:議題|主題|項)"];
+  const HEADER = /^([^\s\d\[\]:：，。,.!?！？@＠\-•*][^\[\]:：，。,.!?！？]{0,24}?)[ \t]+(\d{1,2}:\d{2}(?::\d{2})?)[ \t]*(?:[AaPp][Mm]|上午|下午)?$/;
   function splitClauses(text, names) {
     const nameRe = names.length ? names.map(esc).join("|") : null;
     const units = [];
+    let spk = "", spkTime = "";
     text.split(/\r?\n/).forEach((line, li) => {
-      let t = line.trim(); if (!t || /^[—\-]{2}/.test(t)) return;
+      let t = line.trim(); if (!t || /^[—\-]{2}/.test(t) || NOISE.test(t)) return;
+      // Teams / Zoom 逐字稿：「姓名 10:02」單獨一行，下面是這個人說的話
+      const hd = t.match(HEADER);
+      if (hd) { spk = hd[1].trim(); spkTime = hd[2]; return; }
       let time = "";
       const m = t.match(/^\[?(\d{1,2}:\d{2}(?::\d{2})?)\]?\s*/);
       if (m) { time = m[1]; t = t.slice(m[0].length); }
-      let force = "", speaker = "";
-      const lm = t.match(/^([^\s:：，。,.]{1,12})\s*[:：]\s*(?=\S)/);
-      if (lm && !/^\d+$/.test(lm[1])) {
+      if (!time) time = spkTime;
+      // 條列符號：- • 1. 1) (1)
+      t = t.replace(/^(?:[-*•‧·▪●○◦►]|\d{1,2}[.)、．](?!\d)|[（(]\d{1,2}[)）])\s*/, "");
+      if (!t) return;
+      let force = "", speaker = spk, owner = "";
+      // @某人 → 指派給某人的待辦
+      const at = t.match(/^[@＠]([^\s@＠:：，,]{1,20})\s*[:：]?\s*/);
+      if (at) { force = "action"; owner = at[1]; t = t.slice(at[0].length); }
+      let lm = t.match(/^([^\s:：，。,.]{1,12})\s*[:：]\s*(?=\S)/);
+      if (lm && !/^\d+$/.test(lm[1]) && !/^(https?|ftp|mailto)$/i.test(lm[1])) {
         const L = lm[1].toLowerCase();
         if (/^(待辦|待办|待處理|待处理|行動|行動項|action|actions|todo|ai|a\/i)$/.test(L)) force = "action";
         else if (/^(待確認|待确认|確認|确认|tbd|confirm|open|待定)$/.test(L)) force = "confirm";
         else if (/^(決議|决议|結論|结论|decision)$/.test(L)) force = "decision";
         else if (/^(議題|议题|主題|主题|議程|议程|topic|agenda)\d*$/.test(L)) force = "topic";
-        else speaker = lm[1];
-        t = t.slice(lm[0].length);
+        else if (names.includes(lm[1]) || /^[A-Z][a-zA-Z]+$/.test(lm[1]) || /^[\u4e00-\u9fff]{2,3}$/.test(lm[1]) && !/(時間|时间|地點|地点|場地|场地|日期|預算|预算|目標|目标|結果|结果|狀態|状态|進度|进度|原因|備註|备注|說明|说明|重點|重点|問題|问题|數量|数量|金額|金额|版本|地址|網址|電話|方式)$/.test(lm[1])) speaker = lm[1];
+        else lm = null;
+        if (lm) t = t.slice(lm[0].length);
+      }
+      // 「待辦：小王 更新 SOP」→ 開頭的人名就是 DRI
+      if ((force === "action" || force === "confirm") && !owner) {
+        const om = t.match(new RegExp("^(" + (nameRe ? nameRe + "|" : "") + "[A-Z][a-zA-Z]+|[\\u4e00-\\u9fff]{2,3})\\s+(?=\\S)"));
+        if (om && !BAD_OWNER.has(om[1])) { owner = om[1]; t = t.slice(om[0].length); }
       }
       // 標點斷句
       t = t.replace(/([。！？!?；;])/g, "$1\n").replace(/([a-z0-9%)])\.(\s+|$)/gi, "$1.\n");
@@ -271,7 +305,7 @@ const MeetingAnalyzer = (() => {
         p = p.trim(); if (!p) return;
         // 太長又有逗號，依逗號切
         const parts = (p.length > 50 && !isEn(p)) ? p.split(/(?<=[，,])/) : [p];
-        parts.forEach(q => { q = q.trim(); if (q) units.push({ raw: q, time, line: li, force, speaker }); });
+        parts.forEach(q => { q = q.trim(); if (q) units.push({ raw: q, time, line: li, force, speaker, owner }); });
       });
     });
     // 太短的片段併回前一句
@@ -291,24 +325,32 @@ const MeetingAnalyzer = (() => {
     return "";
   }
   function trimCn(n) { n = n.replace(/^(由|請|请|讓|让|叫|給|给|麻[煩烦]|交[給给]|那)+/, ""); for (let i = 2; i < n.length; i++) if (/[提幫帮協协處处負负確确寄發发準准完更整安跟追回來来會会去做寫写看查問问聯联通修調调評评測测驗验在先把再也就要這这你妳那]/.test(n[i])) return n.slice(0, i); return n; }
+  function normOwner(o, names) {
+    if (!o || names.includes(o)) return o;
+    const lo = o.toLowerCase();
+    const hit = names.find(n => n !== o && ((/[\u4e00-\u9fff]/.test(o) && o.length >= 2 && n.endsWith(o)) || n.toLowerCase().split(/\s+/)[0] === lo));
+    return hit || o;
+  }
   function findOwner(s, names) {
     const a = findName(s, names); if (a) return a;
     let m;
+    if ((m = s.match(new RegExp("(?:由|請|请|麻[煩烦]|交[給给]|指派[給给]?)\\s*(" + DEPT + ")")))) return m[1];
     if ((m = s.match(/([A-Z][a-zA-Z]+|[一-鿿]{2,4})\s*(?:你|妳)(?:這邊|那邊)?/))) { const n = trimCn(m[1]); if (!BAD_OWNER.has(n) && n.length >= 2) return n; }
     if ((m = s.match(/(?:由|請|请|麻[煩烦]|交[給给]|指派[給给]?)\s*([一-鿿]{2,4}|[A-Z][a-zA-Z]+)/))) { const n = trimCn(m[1]); if (!BAD_OWNER.has(n) && n.length >= 2) return n; }
+    if (/(每個人|每个人|各位|大家|全員|全员|所有人)\s*(都)?\s*(要|需|負責|负责|自己)/.test(s) || /\b(everyone|everybody|each of us)\b/i.test(s)) return "全員";
     if ((m = s.match(/([一-鿿]{2,4}|[A-Z][a-zA-Z]+)\s*(?:[負负][責责]|[來来][處处]理|[會会]去|跟[進进])/))) { const n = trimCn(m[1]); if (!BAD_OWNER.has(n) && n.length >= 2) return n; }
     if ((m = s.match(/assign(?:ed)? to ([A-Z][a-zA-Z]+)/i))) return m[1];
     if ((m = s.match(/\b([A-Z][a-z]+)\s+(?:will|is going to|to take|should|needs to|has to)\b/)) && !BAD_OWNER.has(m[1])) return m[1];
     if ((m = s.match(/^([A-Z][a-z]+),?\s+(?:please|can you|could you)/)) && !BAD_OWNER.has(m[1])) return m[1];
-    if (/(我[來来]|我[會会]|我去|\bI'?ll\b|\bI will\b)/i.test(s)) return "（發言者）";
+    if (/(我[來来]|我[會会]|我去|我要再|我再|我先|\bI'?ll\b|\bI will\b)/i.test(s)) return "（發言者）";
     return "";
   }
   function findWith(s) {
     let m;
     if ((m = s.match(/(?:跟|和|與|与|向)\s*([一-鿿]{2,5}?|[A-Za-z][a-zA-Z]+)\s*(?:那邊|這邊)?\s*(?:再)?(?:確認|确认|[問问]|[釐厘]清|核[對对]|[詢询][問问]|[討讨][論论])/))) return m[1];
-    if ((m = s.match(/[問问](?:一下|問看)?\s*(客[戶户]|廠商|厂商|供[應应]商|採購|采购|主管|老闆|[A-Z][a-zA-Z]+)/))) return m[1];
-    if ((m = s.match(/(?:check|confirm|verify|clarify) with (?:the )?([A-Za-z]+)/i))) return m[1];
-    if ((m = s.match(/\bask (?:the )?([A-Za-z]+)/i))) return m[1];
+    if ((m = s.match(new RegExp("[問问](?:一下|問看|问看)?\\s*(" + DEPT + "|[A-Z][a-zA-Z]+)")))) return m[1];
+    if ((m = s.match(/(?:check|confirm|verify|clarify) with (?:the )?([A-Za-z]+)/i)) && !PRONOUN.test(m[1])) return m[1];
+    if ((m = s.match(/\bask (?:the )?([A-Za-z]+)/i)) && !PRONOUN.test(m[1])) return m[1];
     return "";
   }
   function normWeek(s) { return s.replace(/下下禮拜|下下星期/g, "下下週").replace(/下禮拜|下星期/g, "下週").replace(/禮拜|星期/g, "週"); }
@@ -320,16 +362,16 @@ const MeetingAnalyzer = (() => {
     const who = "(?:" + (names.length ? names.map(esc).join("|") + "|" : "") + "[A-Z][a-z]+|[\\u4e00-\\u9fff]{2,3})";
     const nameOnly = "(?:" + (names.length ? names.map(esc).join("|") + "|" : "") + "[A-Z][a-z]+)";
     return t
-      .replace(new RegExp("^(那\\s*)?" + who + "\\s*(你|妳)(這邊|那邊)?\\s*"), "")
+      .replace(new RegExp("^(那\\s*)?" + who + "\\s*(你們|妳們|你们|你|妳)(這邊|那邊)?\\s*"), "")
       .replace(new RegExp("(由|請|请|麻煩|麻烦|交給|交给)\\s*" + who + "\\s*"), "")
       .replace(new RegExp("^" + who + "\\s*(負責|负责|來|会|會)(?=[\\u4e00-\\u9fff])"), "")
-      .replace(/^(你|妳)(這邊|那邊)?/, "")
+      .replace(/^(你們|妳們|你们|你|妳)(這邊|那邊)?/, "")
       .replace(/^(我們會|我們|我來|我會|我去)/, "")
       .replace(/[負负][責责]/, "")
       .replace(/(跟|給)我(?=[一-鿿])/g, "")
       .replace(new RegExp("(需要|請|讓)?\\s*" + nameOnly + "\\s*(?=(跟|和|與|向|確認|去|來|負責|整理|準備|提供|處理|追))", "g"), "");
   }
-  const VERB_START = /^(追蹤|追|準備|完成|提供|更新|提交|寄|發|回報|回覆|整理|規劃|執行|聯絡|通知|修改|調整|導入|評估|測試|驗證|排程|設定|建立|上傳|申請|採購|下單|改善|優化|產出|彙整|提出|確認|安排|處理|做|寫|改|交)/;
+  const VERB_START = /^(提交|追蹤|追|準備|完成|提供|更新|提交|寄|發|回報|回覆|整理|規劃|執行|聯絡|通知|修改|調整|導入|評估|測試|驗證|排程|設定|建立|上傳|申請|採購|下單|改善|優化|產出|彙整|提出|確認|安排|處理|做|寫|改|交)/;
   function rewriteAction(s, names) {
     if (isEn(s)) {
       let t = tidy(s).replace(/^(so|and|ok|okay|well|then|also)[,\s]+/i, "");
@@ -340,13 +382,22 @@ const MeetingAnalyzer = (() => {
         .replace(/\s+(next week|tomorrow|today|EOD|EOW)\b/i, "");
       return cap(tidy(t));
     }
-    let t = clean(stripPeople(clean(s), names));
-    t = t.replace(new RegExp(R.due.source, "ig"), "，").replace(/(^|，)\s*(要|需要|需|必須|記得|幫忙|幫我|再|先)+/g, "$1");
+    const nm = "(?:" + (names.length ? names.map(esc).join("|") + "|" : "") + "[A-Z][a-z]+|[\\u4e00-\\u9fff]{2,3})";
+    // 「教材由 Kevin 準備」→「準備教材」
+    let t = clean(s).replace(new RegExp("^(.{2,14}?)由\\s*" + nm + "\\s*(準備|准备|負責|负责|處理|处理|提供|整理|安排|更新|完成|製作|制作|撰寫|撰写|規劃|规划)"), (a, x, v) => (/負責|负责/.test(v) ? "" : v) + x + "，");
+    // 「把報告給我」「給我一個方案」→「提交報告」「提交方案」
+    t = t.replace(/把(.+?)(交給我|交给我|給我|给我|發給我|发给我|寄給我|寄给我|丟給我)/g, "提交$1")
+      .replace(/(交給我|交给我|給我|给我|發給我|发给我|寄給我|寄给我|丟給我)(?=[\u4e00-\u9fffA-Za-z0-9])/g, "提交");
+    t = clean(stripPeople(t, names)).replace(/^(這個|这个|這部分|这部分|這件事|这件事|這點|这点)(要|需要|需|再)*/, "");
+    t = t.replace(new RegExp(R.due.source, "ig"), "，").replace(/[（(]\s*，?\s*[)）]/g, "").replace(/(^|，)\s*(要|需要|需|必須|記得|幫忙|幫我|再|先|一定|務必|务必|盡量|尽量)+/g, "$1").replace(/記得|记得/g, "");
+    t = t.replace(/(^|，)\s*(去|來|来)(?=[\u4e00-\u9fff])/g, "$1");
     t = t.replace(/追(?!蹤|踪|加|求)/g, "追蹤").replace(/準備好/g, "準備").replace(/完成好/g, "完成");
-    t = t.replace(/(^|，)把(.+?)(更新|完成|整理|修改|處理|準備|寄出|上傳|做|改)(完|好|掉)?(?=$|，)/g, "$1$3$2");
+    t = t.replace(/(提交|提出|提供|準備|做|寫|整理)(一個|一份|個|份|一下)/g, "$1");
+    t = t.replace(/(^|，)把(.+?)(更新|完成|整理|修改|處理|準備|寄出|發出|发出|送出|交出|上傳|做|改|修|寫|排|發|寄|送|交)(完|好|掉|出來|出去|來)?(?=$|，)/g, "$1$3$2");
     let parts = t.split(/[，,]/).map(s => s.trim()).filter(Boolean);
     if (parts.length === 2 && !VERB_START.test(parts[0]) && VERB_START.test(parts[1]) && parts[0].length <= 12) parts = [parts[1].replace(/(好|完)$/, "") + parts[0]];
     else if (parts.length === 1) { const m = parts[0].match(/^(.{2,12}?)(要|需)?(準備|完成|提交|更新|整理|寄出|上傳|修改)(好|完)?$/); if (m && !VERB_START.test(m[1])) parts = [m[3] + m[1]]; }
+    if (parts.length > 1) parts = parts.filter(p => p !== "完成");
     if (parts.length > 1 && parts.every(p => p.length <= 16) && parts.slice(1).every(p => VERB_START.test(p))) return parts.join("並");
     return parts.join("，");
   }
@@ -354,21 +405,24 @@ const MeetingAnalyzer = (() => {
     if (isEn(s)) {
       let t = tidy(s).replace(/^(so|and|ok|okay|well|also)[,\s]+/i, "");
       t = t.replace(/^[A-Z][a-z]+,\s+/, "").replace(/^(please|can you|could you)\s+/i, "")
-        .replace(/^(we|i|you)?\s*('re|\s+are|\s+am)?\s*(still\s+)?(not sure|unsure)\s+(about\s+)?/i, "")
+        .replace(/^(we|i|you)?\s*('re|\s+are|\s+am|\s+do|\s+still)?\s*(still\s+)?(not sure|unsure|don'?t know|do not know|not clear)\s+(about\s+)?/i, "")
+        .replace(/^(if|whether)\s+/i, "whether ")
         .replace(/^(we|i|you)?\s*(still\s+)?(need to|have to|should|must|will|'ll)?\s*(double[- ]check|confirm|check|verify|clarify|ask|find out)(\s+with)?(\s+the)?\s+([A-Za-z]+)?\s*/i, (all, a, b, c, v, w, th, who) => (w || /ask/i.test(v)) ? "" : (who ? who + " " : ""))
         .replace(/^(about|on|regarding)\s+/i, "");
       t = t.replace(/\?$/, "");
       return cap(tidy(t));
     }
     let t = clean(stripPeople(clean(s), names));
-    t = t.replace(/(需要|需|要|必須)?(再)?(跟|和|與|向)\s*([一-鿿]{2,5}?|[A-Za-z]+)\s*(再)?(確認|核對|釐清|討論)/, "確認")
-      .replace(/(需要|需|要)?(再)?[問问](一下|問看)?\s*(客[戶户]|廠商|供[應应]商|採購|主管|老闆|[A-Z][a-zA-Z]+)?/, "")
+    t = t.replace(new RegExp(R.due.source, "ig"), "").replace(/(之前|以前|前)(?=確認|确认|回覆|回复)/, "");
+    t = t.replace(/(需要|需|要|必須)?(再)?(跟|和|與|与|向)\s*([一-鿿]{2,5}?|[A-Za-z]+)\s*(那邊|这边|這邊)?\s*(再)?(確認|确认|核對|核对|釐清|厘清|討論|讨论|商量|請示|请示)/, "確認")
+      .replace(new RegExp("(需要|需|要|會|会|去)?(再)?[問问](一下|問看|问看)?\\s*(" + DEPT + "|[A-Z][a-zA-Z]+)?"), "")
       .replace(/^(需要|需|要|再)+/, "")
       .replace(/要不要/g, "是否").replace(/能不能/g, "能否").replace(/可不可以/g, "可否").replace(/會不會/g, "是否會")
       .replace(/還不確定|不確定/g, "未定").replace(/還沒決定|還沒定/g, "未決定")
       .replace(/^(這個|這部分|這件事|這點|這)+/, "").replace(/[？?]$/, "");
     t = tidy(t).replace(/([\u4e00-\u9fff]{4,})([\u4e00-\u9fff]{2}(未定|未決定))/, "$1，$2");
-    if (/^(確認|再確認|需再確認)?$/.test(t)) return "";
+    t = tidy(t.replace(/[，,]?\s*(待|需|需要|需再|要再|要)?(確認|确认)$/, "").replace(/^(回覆|回复)(大家)?$/, ""));
+    if (/^(確認|确认|再確認|需再確認)?$/.test(t)) return "";
     return t;
   }
   function rewriteDecision(s) {
@@ -379,27 +433,34 @@ const MeetingAnalyzer = (() => {
   }
 
   // ================= 議題偵測 =================
+  const SOFT = /^(?:好的|好|那|好那|嗯|OK|ok|okay)?[\s，,]*(?:再來|再来|接下來|接下来|另外)/;
+  // 「另外…」「再來…」後面接的是短標題才算新議題；長句或帶待辦／待確認語氣就當一般內容
+  function topicy(x) { const c = clean(x); return c.length <= 14 && !R.self.test(x) && !R.ask.test(x) && !R.confirm.test(x) && !R.decision.test(x) && !R.due.test(normWeek(x)) && !R.explicit.test(x); }
   function topicOf(raw) {
     let t = tidy(raw), m;
     const pre = "(?:好的|好|那|好那|嗯|OK|ok|okay)?[\\s，,]*";
-    if ((m = t.match(new RegExp("^" + pre + "(?:首先|第[一二三四五六七八九十\\d]+(?:個|个)?(?:議題|议题|點|项|項|部分)|下一(?:個|个)?(?:議題|议题|主題|主题|部分|項|项)|最後(?:一個)?(?:議題)?|再來|接下來|另外)(?:就)?(?:是|要(?:討論|講|看)|我們(?:來)?(?:討論|講|看)?)?[\\s:：]*(.{2,})$")))) return { title: m[1], rest: "" };
-    if ((m = t.match(new RegExp("^" + pre + "(?:另外就是|另外|再來是|再來|接下來是|接下來|還有就是|還有)?\\s*(.{2,14}?)的(部分|部份|進度|狀況)\\s*(.*)$")))) {
-      const lead = /^(好的|好|那|好那|嗯|OK|ok|okay|另外|再來|接下來|還有)/.test(t);
-      if (lead || !m[3]) return { title: m[1] + (m[2] === "進度" || m[2] === "狀況" ? "的" + m[2] : ""), rest: m[3] };
+    if ((m = t.match(new RegExp("^" + pre + "(?:首先|第[一二三四五六七八九十\\d]+(?:個|个)?(?:議題|议题|點|项|項|部分)|第[一二三四五六七八九十\\d]+(?:個|个|件事|件|點|点)(?=是)|下一(?:個|个)?(?:議題|议题|主題|主题|部分|項|项)|最後(?:一個)?(?:議題)?|再來|接下來|另外)(?:就)?(?:是|要(?:討論|講|看)|我們(?:來)?(?:討論|講|看)?)?[\\s:：]*(.{2,})$"))) && (!SOFT.test(t) || topicy(m[1]))) return { title: m[1], rest: "" };
+    if ((m = t.match(/^(?:ok|okay|so|and|alright)?[,\s]*(?:the\s+)?(?:first|second|third|next|last|final)\s+(?:item|topic|agenda item|point)(?:\s+on the agenda)?\s+(?:is|will be)\s*:?\s*(.{3,})$/i))) return { title: m[1].replace(/[.?!]$/, "").replace(/^the\s+/i, ""), rest: "" };
+    if ((m = t.match(new RegExp("^" + pre + "(?:另外就是|另外|再來是|再來|接下來是|接下來|還有就是|還有)?\\s*(.{2,14}?)的(部分|部份|進度|狀況)\\s*(.*)$"))) && !(R.self.test(m[1]) || R.ask.test(m[1]) || /[你妳]/.test(m[1]))) {
+      const lead = /^(?:好的|好|那|好那|嗯|OK|ok|okay)?[\s，,]*(另外|再來|再来|接下來|接下来|還有|还有)/.test(t);
+      if (lead || !m[3]) return { title: m[1] + (m[2] === "進度" || m[2] === "狀況" ? "的" + m[2] : ""), rest: m[3], part: !lead };
     }
     if ((m = t.match(/^(?:ok|okay|so|and)?[,\s]*(?:regarding|about|moving on to|next (?:topic|item)(?: is)?|let'?s (?:talk about|discuss|move on to|look at|go over))\s*:?\s*(.{3,})$/i))) return { title: m[1].replace(/[.?!]$/, ""), rest: "" };
     if ((m = t.match(/^(?:first(?:ly)?|second(?:ly)?|third|next|finally|lastly|last)[,:\s]+(?:the\s+|is\s+)*(.{3,})$/i)) && m[1].split(/\s+/).length <= 8 && !/\b(will|is|are|was|were|need|should|have|has)\b/i.test(m[1])) return { title: m[1].replace(/[.?!]$/, ""), rest: "" };
     if ((m = t.match(/^(?:關於|关于|針對|针对)\s*(.{2,20}?)(?:[，,]\s*(.*))?$/))) return { title: m[1], rest: m[2] || "" };
     return null;
   }
-  function cutTitle(t) {
+  function splitTitle(t) {
     t = clean(t).replace(/^(的|是)/, "");
-    const m = t.match(/(目前|現在|上週|預計|主要|因為)/); if (m && m.index >= 2) t = t.slice(0, m.index);
+    let rest = "";
+    if (!isEn(t)) { const c = t.search(/[，,；;]/); if (c >= 2) { rest = t.slice(c + 1); t = t.slice(0, c); } }
+    const m = t.match(/(目前|現在|上週|本週|預計|主要|因為|只有)/); if (m && m.index >= 2) { rest = t.slice(m.index) + (rest ? "，" + rest : ""); t = t.slice(0, m.index); }
     t = tidy(t).replace(/^the\s+/i, "");
     if (isEn(t)) t = cap(t);
     if (t.length > 40) t = isEn(t) ? t.slice(0, 41).replace(/\s+\S*$/, "") : t.slice(0, 24);
-    return t;
+    return { title: t, rest: tidy(rest) };
   }
+  function cutTitle(t) { return splitTitle(t).title; }
 
   // ================= 關鍵詞 =================
   const EDGE_CN = new Set("的了是在我你他她它們这這那就也都和與与及而但會会有個个嗎吗呢吧啊喔哦嗯欸對对好說说到把被讓让給给很還还再又才去來来看想用做以可要得著着過过沒没請请一".split(""));
@@ -426,19 +487,60 @@ const MeetingAnalyzer = (() => {
   }
 
   // ================= 主流程 =================
-  function analyze(text, attendees) {
-    const names = (attendees || []).map(a => a.trim()).filter(Boolean).sort((a, b) => b.length - a.length);
+  // ================= 期限換成實際日期（以會議日期為準） =================
+  function absDue(d, base) {
+    if (!d || !base || isNaN(base)) return d;
+    const D = new Date(base.getFullYear(), base.getMonth(), base.getDate());
+    const add = n => { const x = new Date(D); x.setDate(x.getDate() + n); return x; };
+    const mon = add(-((D.getDay() + 6) % 7)); // 本週一
+    const en = isEn(d);
+    let x = null, m;
+    if (/今天|today|\bEOD\b|end of (the )?day|tonight/i.test(d)) x = D;
+    else if (/明天|tomorrow/i.test(d)) x = add(1);
+    else if (/後天|后天/.test(d)) x = add(2);
+    else if ((m = d.match(/(下下|下|本|這|这)?(?:個|个)?(?:週|周)([一二三四五六日天])/))) {
+      const k = Math.min("一二三四五六日天".indexOf(m[2]), 6), w = m[1] === "下下" ? 14 : m[1] === "下" ? 7 : 0;
+      x = new Date(mon); x.setDate(mon.getDate() + w + k); if (!m[1] && x <= D) x.setDate(x.getDate() + 7);
+    } else if ((m = d.match(/(next |this )?(mon|tues|wednes|thurs|fri|satur|sun)day/i))) {
+      const k = ["mon", "tues", "wednes", "thurs", "fri", "satur", "sun"].indexOf(m[2].toLowerCase()), nx = /next/i.test(m[1] || "");
+      x = new Date(mon); x.setDate(mon.getDate() + (nx ? 7 : 0) + k); if (!nx && x <= D) x.setDate(x.getDate() + 7);
+    } else if (/\bEOW\b|end of (the )?week/i.test(d)) { x = new Date(mon); x.setDate(mon.getDate() + 4); if (x < D) x.setDate(x.getDate() + 7); }
+    else if (/(下個?月|下个?月)底|end of next month/i.test(d)) x = new Date(D.getFullYear(), D.getMonth() + 2, 0);
+    else if (/月底|end of (the )?month/i.test(d)) x = new Date(D.getFullYear(), D.getMonth() + 1, 0);
+    else if (/年底|end of (the )?year/i.test(d)) x = new Date(D.getFullYear(), 11, 31);
+    else if ((m = d.match(/(\d{1,2})\s*[\/月]\s*(\d{1,2})/)) && +m[1] >= 1 && +m[1] <= 12 && +m[2] >= 1 && +m[2] <= 31) { x = new Date(D.getFullYear(), +m[1] - 1, +m[2]); if (x < add(-60)) x.setFullYear(x.getFullYear() + 1); }
+    else if ((m = d.match(/(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? (\d{1,2})/i))) { x = new Date(D.getFullYear(), "janfebmaraprmayjunjulaugsepoctnovdec".indexOf(m[1].toLowerCase()) / 3, +m[2]); if (x < add(-60)) x.setFullYear(x.getFullYear() + 1); }
+    if (!x || isNaN(x)) return d;
+    const md = (x.getMonth() + 1) + "/" + x.getDate();
+    return en ? md + " (" + "Sun Mon Tue Wed Thu Fri Sat".split(" ")[x.getDay()] + ")" : md + "(" + "日一二三四五六"[x.getDay()] + ")" + (/(前|為止|为止)$/.test(d) ? "前" : "");
+  }
+
+  function analyze(text, attendees, opts) {
+    opts = opts || {};
+    const names = (attendees || []).map(a => a.trim()).filter(Boolean);
+    // Teams／Zoom 逐字稿裡的發言者也當成與會者
+    text.split(/\r?\n/).forEach(l => { const h = l.trim().match(HEADER); if (h && !names.includes(h[1].trim())) names.push(h[1].trim()); });
+    // 只叫名字也認得：「林美華」→「美華」、「Kevin Chen」→「Kevin」
+    const full = names.slice();
+    full.forEach(n => { const al = /^[\u4e00-\u9fff]{3}$/.test(n) ? n.slice(1) : /^[A-Za-z]+\s+[A-Za-z]+/.test(n) ? n.split(/\s+/)[0] : ""; if (al && !names.includes(al) && !full.some(f => f !== n && f.includes(al))) names.push(al); });
+    names.sort((a, b) => b.length - a.length);
+    const base = opts.date ? new Date(String(opts.date).replace(" ", "T")) : null;
+    const due = s => absDue(findDue(s), base);
     const units = splitClauses(text, names);
 
     // 1) 先找議題起點，把「議題名稱」和後面的內容拆開
     const items = [];
-    units.forEach(u => {
+    units.forEach((u, ui) => {
       if (u.force === "topic") { items.push({ kind: "topic", title: cutTitle(u.raw), time: u.time, line: u.line }); return; }
-      const tp = u.force ? null : topicOf(u.raw);
-      if (tp && cutTitle(tp.title).length >= 2) {
-        items.push({ kind: "topic", title: cutTitle(tp.title), time: u.time, line: u.line });
-        if (tp.rest && clean(tp.rest).length >= 3) items.push({ raw: tp.rest, time: u.time, line: u.line, subj: cutTitle(tp.title) });
-      } else items.push({ raw: u.raw, time: u.time, line: u.line, force: u.force, speaker: u.speaker });
+      let tp = u.force ? null : topicOf(u.raw);
+      // 「那 critical 的部分，美華你們週五前修完」→ 只是這句話的主詞，不是新議題
+      if (tp && tp.part && !tp.rest && units[ui + 1] && units[ui + 1].line === u.line) tp = null;
+      const st = tp ? splitTitle(tp.title) : null;
+      if (st && st.title.length >= 2) {
+        items.push({ kind: "topic", title: st.title, time: u.time, line: u.line });
+        const rest = [st.rest, tp.rest].filter(x => x && clean(x).length >= 3).join("，");
+        if (rest) items.push({ raw: rest, time: u.time, line: u.line, subj: st.title, speaker: u.speaker });
+      } else items.push({ raw: u.raw, time: u.time, line: u.line, force: u.force, speaker: u.speaker, owner: u.owner });
     });
 
     // 2) 逐句分類
@@ -446,20 +548,24 @@ const MeetingAnalyzer = (() => {
       if (it.kind) return;
       const s = it.raw.replace(TAIL, "");
       if (it.force) { it.kind = it.force; return; }
-      if (R.opening.test(s) && clean(s).length < 20) { it.kind = "skip"; return; }
+      if (R.opening.test(s) && clean(s).length < 24) { it.kind = "skip"; return; }
+      if (R.agreeQ.test(tidy(it.raw))) { it.kind = "agreeQ"; return; }
+      if (R.ack.test(tidy(s)) && tidy(s).length <= 24) { it.kind = "ack"; return; }
       let a = 0, c = 0;
+      if (new RegExp("(請|请|麻[煩烦]|交[給给]|由)\\s*(" + DEPT + ")\\s*(去|來|来|幫忙|帮忙|負責|负责)?").test(s) && R.verb.test(s)) a += 2;
       if (R.explicit.test(s)) a += 3;
       if (R.self.test(s)) a += 2;
       if (/([A-Z][a-z]+|[一-鿿]{2,3})\s*(你|妳)(這邊|那邊)?/.test(s) && findOwner(s, names)) a += 2;
       if (R.verb.test(s)) a += 1;
       if (R.ask.test(s)) a += 1;
       const d = findDue(s); if (d) a += /(前|為止|\d|EOD|EOW|end of|day)/i.test(d) ? 2 : 1;
+      if (R.negDecision.test(s)) c += 2;
       if (!(R.done.test(s) && !/(再|還要|需要|要再)/.test(s))) {
         if (R.confirm.test(s)) c += 2;
         if (R.decideQ.test(s)) c += 2;
         else if (R.question.test(s)) c += 1;
       }
-      if (R.decision.test(s) && !R.decideQ.test(s) && !R.question.test(s)) it.kind = "decision";
+      if (R.decision.test(s) && !R.decideQ.test(s) && !R.question.test(s) && !R.negDecision.test(s)) it.kind = "decision";
       else if (c >= 2 && c >= a - 1) it.kind = "confirm";
       else if (a >= 3) it.kind = "action";
       else it.kind = "fact";
@@ -468,48 +574,79 @@ const MeetingAnalyzer = (() => {
     // 3) 建立議題、事項
     const topics = [], actions = [], confirms = [];
     let cur = null;
-    const who = (s, it) => { const o = findOwner(s, names); return o === "（發言者）" && it.speaker ? it.speaker : o; };
-    const newTopic = (title, time) => { cur = { id: "t" + topics.length, title, time, facts: [], decisions: [] }; topics.push(cur); };
-    let lastConfirm = null;
+    const who = (s, it) => { const o = it.owner || findOwner(s, names); return normOwner(o === "（發言者）" && it.speaker ? it.speaker : o, full); };
+    const newTopic = (title, time) => { cur = { id: "t" + topics.length, title, time, named: !!title, facts: [], decisions: [], proposal: null }; topics.push(cur); };
+    const REF = /(這個|这个|這件事|这件事|這部分|这部分|這點|这点|\bthis\b|\bthat\b|\bit\b|\bthem\b)/i;
+    const REF_START = /^(這個|这个|這部分|这部分|這件事|这件事|這點|这点|this|that)/i;
+    const FOLLOW = new RegExp("((再|要再|會再|会再|去)?[問问](一下|問看|问看)?\\s*(" + DEPT + ")|" + /((再|要再|會再|会再|去)?(跟|和|與|与|向)\s*\S{1,8}?\s*(確認|确认|討論|讨论|商量|請示|请示|問|问)|回覆|回复|回報|回报|\bcheck with\b|\bconfirm with\b|\bask\b|\bfind out\b|\bupdate us\b|\bget back\b|\breply\b)/.source + ")", "i");
+    let lastConfirm = null, prevConfirm = null, prevConfirmAt = -9, lastAction = null, lastActionAt = -9, decidedAt = -9;
+    const takeFact = f => { const k = cur.facts.indexOf(f); if (k >= 0) cur.facts.splice(k, 1); if (cur.proposal === f) cur.proposal = null; };
     items.forEach((it, i) => {
       if (it.kind === "skip") return;
-      if (it.kind === "topic") { newTopic(it.title, it.time); lastConfirm = null; return; }
+      if (it.kind === "topic") { newTopic(it.title, it.time); lastConfirm = prevConfirm = lastAction = null; return; }
       if (!cur) newTopic("", it.time);
       const s = it.raw.replace(TAIL, "");
+      const prevFact = cur.facts[cur.facts.length - 1];
+      // 「大家同意嗎？」→ 前一句是提案
+      if (it.kind === "agreeQ") { if (prevFact) cur.proposal = prevFact; return; }
+      // 「好」「同意」「我來弄」這類回應
+      if (it.kind === "ack") {
+        if (/(同意|贊成|赞成|agreed|一致)/i.test(s) && cur.proposal) { const f = cur.proposal; takeFact(f); cur.decisions.push(f.text); decidedAt = i; return; }
+        if (/(我來|我来|我會|我会|我去|i'?ll|i will|on it)/i.test(s) && lastAction && i - lastActionAt <= 2 && !lastAction.owner && it.speaker) lastAction.owner = normOwner(it.speaker, full);
+        return;
+      }
       if (it.kind === "decision") {
         const d = rewriteDecision(s);
         if (d.length >= 2) cur.decisions.push(d);
-        else if (cur.decisions.length === 0) { // 「這個就這樣決定」→ 前一句才是決議內容
-          const prev = cur.facts.pop(); if (prev) cur.decisions.push(prev.text);
+        else if (i - decidedAt > 2) { // 「這個就這樣決定」→ 前面的提案才是決議內容
+          const f = cur.proposal || prevFact;
+          if (f) { takeFact(f); cur.decisions.push(f.text); }
         }
-        lastConfirm = null; return;
+        cur.proposal = null; decidedAt = i; lastConfirm = null; return;
+      }
+      // 接在待確認後面的「我再跟老闆討論，下週一回覆」→ 補進那一項的 DRI／期限
+      if ((it.kind === "action" || it.kind === "confirm") && prevConfirm && prevConfirm.tid === cur.id && i - prevConfirmAt <= 3 && FOLLOW.test(s) && (REF.test(s) || rewriteConfirm(s, names).length < 6)) {
+        const o = who(s, it), w = findWith(s), dd = due(s);
+        if (o) prevConfirm.owner = o;
+        if (w && !PRONOUN.test(w)) prevConfirm.with = prevConfirm.with || w;
+        if (dd) prevConfirm.due = dd;
+        prevConfirmAt = i; return;
       }
       if (it.kind === "action") {
-        const text = rewriteAction(s, names);
-        if (text.length >= 2) actions.push({ text, owner: who(s, it), due: findDue(s), tid: cur.id, time: it.time });
+        let text = rewriteAction(s, names);
+        // 同一句前半是主題（「SMED 的改善，小陳你下週五前給我方案」）
+        if (prevFact && prevFact.line === it.line && !prevFact.subjUsed && prevFact.text.length <= 16 && !/\d/.test(prevFact.text) && text.length <= 10) { text = prevFact.text.replace(/的$/, "") + "：" + text; takeFact(prevFact); }
+        // 「這個要請品保分析原因」→ 補上「這個」指的內容
+        else if (REF_START.test(tidy(it.raw)) && prevFact && prevFact.text.length <= 30 && it.line - prevFact.line <= 1) text += "（" + prevFact.text + "）";
+        if (text.length >= 2) { lastAction = { text, owner: who(s, it), due: due(s), tid: cur.id, time: it.time }; actions.push(lastAction); lastActionAt = i; }
         lastConfirm = null; return;
       }
       if (it.kind === "confirm") {
         let text = rewriteConfirm(s, names);
-        const owner = who(s, it), withWho = findWith(s), due = findDue(s);
+        const owner = who(s, it), withWho = findWith(s), dd = due(s);
         // 同一段話裡連續的待確認合併成一項
         if (lastConfirm && lastConfirm.line === it.line && lastConfirm.tid === cur.id) {
           if (text && !lastConfirm.text.includes(text)) lastConfirm.text += "；" + text;
-          lastConfirm.owner = lastConfirm.owner || owner; lastConfirm.with = lastConfirm.with || withWho; lastConfirm.due = lastConfirm.due || due;
-          return;
+          lastConfirm.owner = lastConfirm.owner || owner; lastConfirm.with = lastConfirm.with || withWho; lastConfirm.due = lastConfirm.due || dd;
+          prevConfirmAt = i; return;
         }
-        // 「這個要再跟採購確認」→ 內容在前一句
-        if (!text) { const prev = cur.facts.length && cur.facts[cur.facts.length - 1].line === it.line ? cur.facts.pop() : null; text = prev ? prev.text : ""; }
+        // 「這個要再跟採購確認」→ 內容在前一句（同一行或上一行）
+        if (!text && prevFact && it.line - prevFact.line <= 1) { text = prevFact.text; takeFact(prevFact); }
+        // 「治具供應商說要延到月底，這個要再跟採購確認交期」→ 合併成一項
+        else if (text && text.length <= 8 && prevFact && prevFact.line === it.line && prevFact.text.length <= 30) { text = prevFact.text + "，" + text; takeFact(prevFact); }
+        // 「確認是缺哪兩份」→ 補上前一句的主題
+        else if (text && text.length <= 12 && /(哪|什麼|什么|多少|幾|几)/.test(text) && prevFact && it.line - prevFact.line === 1 && prevFact.text.length <= 30) { text = prevFact.text + "，" + text; takeFact(prevFact); }
         if (!text && it.force) text = clean(s);
         if (!text) return;
-        lastConfirm = { text, owner, due, with: withWho, tid: cur.id, time: it.time, line: it.line };
+        lastConfirm = prevConfirm = { text, owner, due: dd, with: withWho && !PRONOUN.test(withWho) ? withWho : "", tid: cur.id, time: it.time, line: it.line };
+        prevConfirmAt = i;
         confirms.push(lastConfirm); return;
       }
       // fact
       lastConfirm = null;
       const t = isEn(s) ? cap(tidy(s.replace(/^(so|and|ok|okay|well|um|uh)[,\s]+/i, ""))) : clean(s);
       if (t.length < 4) return;
-      const t2 = it.subj && /^(上週|本週|上個月|這個月|目前|現在|是|為|\d)/.test(t) ? it.subj + t : t;
+      const t2 = it.subj && /^(上週|本週|上個月|這個月|目前|現在|是|為|只有|\d)/.test(t) ? it.subj + t : t;
       cur.facts.push({ text: t2, line: it.line, contrast: /^(但是|不過|可是|but|however)/i.test(tidy(s)) });
     });
 
@@ -518,11 +655,13 @@ const MeetingAnalyzer = (() => {
     topics.forEach((t, i) => {
       if (!t.title) {
         const seg = t.facts.map(f => f.text).concat(t.decisions, actions.filter(a => a.tid === t.id).map(a => a.text), confirms.filter(c => c.tid === t.id).map(c => c.text)).join("\n");
-        const k = keywords(seg, 3).length ? keywords(seg, 3) : keywords(allText, 3).filter(w => seg.includes(w));
+        const notName = w => !names.some(n => n.includes(w) || w.includes(n));
+        const k1 = keywords(seg, 6).filter(notName).slice(0, 3);
+        const k = k1.length ? k1 : keywords(allText, 6).filter(w => seg.includes(w) && notName(w)).slice(0, 3);
         t.title = k.length ? k.slice(0, 3).join("、") + "相關討論" : (topics.length === 1 ? "會議討論事項" : "其他討論");
       }
     });
-    const live = topics.filter(t => t.facts.length || t.decisions.length || actions.some(a => a.tid === t.id) || confirms.some(c => c.tid === t.id));
+    const live = topics.filter(t => t.named || t.facts.length || t.decisions.length || actions.some(a => a.tid === t.id) || confirms.some(c => c.tid === t.id));
 
     // 5) 待確認事項：把「向誰確認」併入事項說明
     confirms.forEach(c => { if (c.with && !c.text.includes(c.with)) c.text += isEn(c.text) ? ` (confirm with ${c.with})` : `（向${c.with}確認）`; delete c.line; });
@@ -540,7 +679,7 @@ const MeetingAnalyzer = (() => {
     return { summary, topics: outTopics, actions, confirms, unitCount: units.length };
   }
 
-  return { analyze, splitClauses, keywords, fmt, clean };
+  return { analyze, splitClauses, keywords, fmt, clean, absDue, isNoise: t => NOISE.test(t) };
 })();
 if (typeof module !== "undefined") module.exports = MeetingAnalyzer;
 </script>
@@ -593,7 +732,10 @@ $("btnInstall").onclick=async()=>{
 
 function appendLine(t){
   t=(t||"").trim(); if(!t) return;
+  if($("mLang").value==="zh-TW"&&S2T.simpCount(t))t=S2T.conv(t);
   const ta=$("transcript");
+  const prev=(ta.value.trimEnd().split("\n").pop()||"").replace(/^\[[\d:]+\]\s*/,"");
+  if(prev===t)return; // 部分手機會把同一句送出兩次
   srLines++;
   const line="["+MeetingAnalyzer.fmt(elapsed())+"] "+t;
   ta.value+=(ta.value&&!ta.value.endsWith("\n")?"\n":"")+line+"\n";
@@ -791,6 +933,19 @@ async function wPickHost(model){
   }
   return "";
 }
+// Whisper 結果清理：幻覺句、重複字、簡體字
+function asrClean(t){
+  t=String(t||"").trim();
+  if(!t||/^[\s.。,，!?！？\-—…]*$/.test(t)||MeetingAnalyzer.isNoise(t))return "";
+  t=t.replace(/(.{1,12}?)(?:[\s，,。、]*\1){3,}/g,"$1"); // 「對對對對對」「好的好的好的好的」
+  if($("mLang").value==="zh-TW")t=S2T.conv(t);
+  return t.trim();
+}
+function rmsOf(a,from,to){from=Math.max(0,Math.floor(from));to=Math.min(a.length,Math.floor(to));let e=0,c=0;for(let i=from;i<to;i+=4){e+=a[i]*a[i];c++}return c?Math.sqrt(e/c):0}
+function speechLevel(a){ // 估計「有人說話」的音量門檻
+  const w=800,n=Math.floor(a.length/w),r=[];for(let k=0;k<n;k++)r.push(rmsOf(a,k*w,(k+1)*w));
+  if(!r.length)return 0;r.sort((x,y)=>x-y);return Math.max(r[Math.floor(r.length*0.1)]*3,0.008);
+}
 async function decodeAudio(blob){
   const AC=window.AudioContext||window.webkitAudioContext;
   if(!AC)throw new Error("此瀏覽器不支援音訊解碼");
@@ -858,6 +1013,7 @@ async function runTranscribe(job){
       wStatus("讀取錄音…（"+src.label+"）");
       const audio=await decodeAudio(src.blob);const dur=audio.length/16000;
       if(dur<1)continue;
+      const thr=speechLevel(audio);let lastTxt="";
       let pos=si===job.srcIdx?Math.min(job.pos,audio.length):0;const p0=pos,t0=Date.now();
       ta.value+=nl()+(pos===0?"—— "+src.label+"（"+tf(dur)+"）——\n":"—— 接續轉文字："+src.label+" 從 "+tf(src.offset+pos/16000)+" ——\n");
       while(pos<audio.length){
@@ -866,6 +1022,8 @@ async function runTranscribe(job){
         const el=(Date.now()-t0)/1000,done=(pos-p0)/Math.max(1,audio.length-p0);
         wStatus("轉文字中…"+(srcs.length>1?"（第 "+(si+1)+"/"+srcs.length+" 段）":"")+" "+tf(pos/16000)+" / "+tf(dur)+(done>0.03?"　預估還要 "+tf(el/done*(1-done)):""));
         wProg((si+pos/audio.length)/srcs.length*100);
+        // 整段都沒人說話就跳過（省時間，也避免 Whisper 在靜音時亂補字）
+        if(rmsOf(audio,pos,end)<thr*0.6&&!(function(){for(let q=pos;q<end;q+=8000)if(rmsOf(audio,q,q+8000)>=thr)return true;return false})()){pos=end;job.srcIdx=si;job.pos=pos;job.at=src.offset+pos/16000;job.label=src.label;saveJob(job);continue}
         let r;
         for(let tries=0;;tries++){
           const seg=audio.slice(pos,end);
@@ -873,8 +1031,11 @@ async function runTranscribe(job){
           catch(err){if(wCancel||tries>=1)throw err;wStatus("轉文字被中斷，重新載入語音模型後接續…");newWorker();await wCall(loadMsg)}
         }
         const off=src.offset+pos/16000;
-        r.chunks.forEach(c=>{const t=(c.text||"").trim();if(!t||/^[\s.。,，!?！？\-—…]*$/.test(t))return;
-          ta.value+="["+tf(off+((c.timestamp&&c.timestamp[0])||0))+"] "+t+"\n"});
+        r.chunks.forEach(c=>{const t=asrClean(c.text);if(!t)return;
+          const a0=(c.timestamp&&c.timestamp[0])||0,a1=(c.timestamp&&c.timestamp[1])||a0+2;
+          if(t.length<20&&rmsOf(audio,pos+a0*16000,pos+a1*16000)<thr*0.5)return; // 靜音片段冒出的短句多半是幻覺
+          if(t===lastTxt)return;lastTxt=t;
+          ta.value+="["+tf(off+a0)+"] "+t+"\n"});
         ta.scrollTop=ta.scrollHeight;save();
         pos=end;job.srcIdx=si;job.pos=pos;job.at=src.offset+pos/16000;job.label=src.label;saveJob(job);
       }
@@ -917,12 +1078,15 @@ $("fileIn").onchange=e=>{
     const ta=$("transcript");ta.value+=(ta.value&&!ta.value.endsWith("\n")?"\n":"")+t.trim()+"\n";save()};
   rd.readAsText(f,"utf-8");e.target.value="";
 };
+function mdc(v){return String(v||"").replace(/\|/g,"/").replace(/[\r\n]+/g," ")}
 function parseSubs(t){
   const out=[];let cur=null;
-  t.replace(/\r/g,"").split("\n").forEach(l=>{
+  const ls=t.replace(/\r/g,"").split("\n");
+  ls.forEach((l,i)=>{
     const m=l.match(/(\d{1,2}):(\d{2}):(\d{2})[,.]\d+\s*-->/)||l.match(/^(\d{1,2}):(\d{2})[,.]\d+\s*-->/);
     if(m){const sec=m.length===4?(+m[1])*3600+(+m[2])*60+(+m[3]):(+m[1])*60+(+m[2]);cur={t:MeetingAnalyzer.fmt(sec),x:[]};out.push(cur);return}
-    if(/^WEBVTT|^\d+$|^NOTE/.test(l.trim())||!l.trim())return;
+    if(/^WEBVTT|^NOTE/.test(l.trim())||!l.trim())return;
+    if(/^\d+$/.test(l.trim())&&/-->/.test(ls[i+1]||""))return; // 字幕序號（下一行是時間）；純數字的字幕內容要保留
     if(cur)cur.x.push(l.replace(/<[^>]+>/g,"").trim());
   });
   return out.filter(c=>c.x.length).map(c=>"["+c.t+"] "+c.x.join(" ")).join("\n");
@@ -952,9 +1116,10 @@ $("btnSample").onclick=()=>{
 // ---------- 分析與編輯 ----------
 function attendees(){return $("mAttendees").value.split(/[,，、;；\s]+/).map(s=>s.trim()).filter(Boolean)}
 $("btnAnalyze").onclick=()=>{
-  const t=$("transcript").value.trim();
+  let t=$("transcript").value.trim();
   if(!t){alert("逐字稿是空的。請先錄音、匯入，或按「載入範例」試試看。");return}
-  state.result=MeetingAnalyzer.analyze(t,attendees());
+  if($("mLang").value==="zh-TW"&&S2T.simpCount(t)>=3&&confirm("逐字稿裡有簡體字，要先轉成繁體（台灣用字）再整理嗎？")){t=S2T.conv(t);$("transcript").value=t+"\n";save()}
+  state.result=MeetingAnalyzer.analyze(t,attendees(),{date:$("mDate").value});
   render();save();
   $("resultArea").scrollIntoView({behavior:"smooth",block:"start"});
 };
@@ -1011,9 +1176,9 @@ function buildMd(){
   r.topics.forEach((t,i)=>{s+=`### ${i+1}. ${t.title||"（未命名議題）"}\n`;(t.points||[]).forEach(p=>s+=`- ${p}\n`);const rel=related(t);if(rel)s+=`- 相關事項：${rel}\n`;s+="\n"});
   if(!r.topics.length)s+="（無）\n\n";
   s+=`## 二、待處理事項\n\n`;
-  if(r.actions.length){s+="| # | 事項 | DRI | CP |\n|---|---|---|---|\n";r.actions.forEach((a,i)=>s+=`| ${i+1} | ${(a.text||"").replace(/\|/g,"/")} | ${a.owner||""} | ${a.due||""} |\n`)}else s+="（無）\n";
+  if(r.actions.length){s+="| # | 事項 | DRI | CP |\n|---|---|---|---|\n";r.actions.forEach((a,i)=>s+=`| ${i+1} | ${mdc(a.text)} | ${mdc(a.owner)} | ${mdc(a.due)} |\n`)}else s+="（無）\n";
   s+=`\n## 三、待確認事項\n\n`;
-  if(r.confirms.length){s+="| # | 事項 | DRI | CP |\n|---|---|---|---|\n";r.confirms.forEach((c,i)=>s+=`| ${i+1} | ${(c.text||"").replace(/\|/g,"/")} | ${c.owner||""} | ${c.due||""} |\n`)}else s+="（無）\n";
+  if(r.confirms.length){s+="| # | 事項 | DRI | CP |\n|---|---|---|---|\n";r.confirms.forEach((c,i)=>s+=`| ${i+1} | ${mdc(c.text)} | ${mdc(c.owner)} | ${mdc(c.due)} |\n`)}else s+="（無）\n";
   if($("chkAppendix").checked&&$("transcript").value.trim())s+=`\n## 附錄：逐字稿\n\n${$("transcript").value.trim()}\n`;
   return s;
 }
@@ -1049,7 +1214,7 @@ function buildHtml(){
   const table=(arr)=>arr.length?`<table width="100%" cellspacing="0" style="border-collapse:collapse;margin-top:4px;table-layout:fixed"><colgroup><col width="50"><col width="420"><col width="100"><col width="90"></colgroup><tr>${[["#","50"],["事項","420"],["DRI","100"],["CP","90"]].map(x=>`<th width="${x[1]}" bgcolor="${NAVY}" ${cell(0,`background:${NAVY};color:#fff;font-weight:bold;text-align:${x[0]==="事項"?"left":"center"};border-color:${NAVY};width:${x[1]}px`)}>${x[0]}</th>`).join("")}</tr>${arr.map((a,i)=>{const bg=i%2?ZEBRA:"#FFFFFF";return `<tr><td bgcolor="${bg}" ${cell(0,`background:${bg};text-align:center;color:#5B6B85`)}>${i+1}</td><td bgcolor="${bg}" ${cell(0,`background:${bg}`)}>${h(a.text)}</td><td bgcolor="${bg}" ${cell(0,`background:${bg};text-align:center;font-weight:bold;color:${NAVY}`)}>${h(a.owner)||'<span style="color:#C0392B">待指派</span>'}</td><td bgcolor="${bg}" ${cell(0,`background:${bg};text-align:center;color:#B03A2E`)}>${h(a.due)||'<span style="color:#999">—</span>'}</td></tr>`}).join("")}</table>`:`<p style="${F}color:#888">（無）</p>`;
   s+=sec("二","待處理事項",r.actions.length)+table(r.actions);
   s+=sec("三","待確認事項",r.confirms.length)+table(r.confirms);
-  if($("chkAppendix").checked&&$("transcript").value.trim())s+=sec("附","錄　逐字稿","—").replace("　共 — 項","")+`<div style="${F}font-size:9.5pt;color:#444;white-space:pre-wrap;line-height:1.6;border:1px solid ${LINE};padding:10px">${h($("transcript").value.trim())}</div>`;
+  if($("chkAppendix").checked&&$("transcript").value.trim())s+=sec("附","錄　逐字稿","—").replace("　共 — 項","")+`<div style="${F}font-size:9.5pt;color:#444;line-height:1.6;border:1px solid ${LINE};padding:10px">${h($("transcript").value.trim()).replace(/\r?\n/g,"<br>")}</div>`;
   s+=`<p style="${F}text-align:center;color:#8A96AB;font-size:9pt;margin-top:26px;border-top:1px solid ${LINE};padding-top:8px">— 以上 —　｜　DRI：Directly Responsible Individual 負責人　｜　CP：Check Point 期限／檢查點</p></div>`;
   return s;
 }
@@ -1170,6 +1335,8 @@ function aiParse(raw,names){
     let owner=p[2]||"";if(AI_EMPTY.test(owner))owner="";if(/^(發言者|发言者|speaker|我)$/i.test(owner))owner="（發言者）";
     for(const n of names){if(owner&&owner!==n&&owner.toLowerCase().includes(n.toLowerCase())){owner=n;break}}
     let due=p[3]||"";if(AI_EMPTY.test(due))due="";
+    if($("mLang").value==="zh-TW"){text=S2T.conv(text);owner=S2T.conv(owner);due=S2T.conv(due)}
+    if(due&&$("mDate").value){try{due=MeetingAnalyzer.absDue(due,new Date($("mDate").value))||due}catch(e){}}
     items.push({kind,text,owner,due});
   });
   return items;
@@ -1206,7 +1373,7 @@ async function runAI(){
   if(AI_MODELS[model].gpu&&!gpu){aiStatus("「標準」模型需要支援 WebGPU 的瀏覽器（新版 Chrome 或 Edge），請改選「輕量」。","bad");return}
   const names=attendees();
   // 先用規則整理出議題與摘要，AI 只負責判讀待辦與待確認
-  if(!state.result)state.result=MeetingAnalyzer.analyze(text,names);
+  if(!state.result)state.result=MeetingAnalyzer.analyze(text,names,{date:$("mDate").value});
   const r=state.result;
   aiBusy=true;aiCancel=false;$("btnAI").disabled=true;$("btnAnalyze").disabled=true;$("btnAICancel").style.display="";
   const t0=Date.now();
